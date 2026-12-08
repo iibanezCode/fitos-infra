@@ -1,0 +1,109 @@
+phases:
+- id: compose
+  paths:
+  - compose.yaml
+  - .env.example
+  - .gitignore
+  review_depends_on: []
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - compose
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_ai_settings_reach_only_the_backend
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_settings_without_secrets
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - compose
+  changes_data: false
+verification_parts:
+- case: AIA-041
+  mode: automated
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_ai_settings_reach_only_the_backend
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_settings_without_secrets
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: 12bc-ai-assistant-minimum
+revision: b21f8547ddda1a79eed57ae6d39a950b765c1761
+base: 3dbb839c6f49f494180b4a89823bf5502ce852ba
+agreement: fd30b3c8f505f255933be4257770ab76ad4936f67cb5197d24d7379ed6b23d04
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: AI environment variables for the backend and .env.example
+  cases:
+  - AIA-041
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md de la request (fases compose, test, docs; verification_parts;
+    test_links)
+  - caso AIA-041 en delta_AIA.md y decisiones D02, D14, D20, D28
+  - docs/ai/environment.md (defaults de base URL y modelo)
+  - 'fitos-infra en 3dbb839c: compose.yaml, .env.example, .gitignore, scripts/smoke.sh,
+    README.md, AGENTS.md'
+  - suite default de fitos-infra en fitos-docs/product.yaml (cambio local sin commit)
+  - DSDD show.py --model 4.7.2
+  evidence:
+  - 'compose.yaml fijado: backend sin bloque environment, frontend solo FITOS_API_URL;
+    el plan anade las siete variables solo a backend como ${NAME:-default}, coherente
+    con AIA-041 y D14/D28 (CHAT_PRO, IMAGE, EMBEDDING excluidos).'
+  - 'Defaults del plan: flag false (D02), provider real (D20), timeouts 15/30 (D28),
+    base URL https://inference.devexpert.io/v1 y modelo chat (environment.md); .env.example
+    con fake y flag false, clave vacia, comentario de uso solo demo (D20).'
+  - .env.example fijado tiene seis variables locales sin AI; .gitignore ya ignora
+    .env y .env.* salvo el example, y el plan anade artifacts/ para el JUnit.
+  - product.yaml local declara suite default con command sh scripts/test-ai-env.sh,
+    junit artifacts/infra-tests.xml y requires sh, docker, python3; coincide con test_links
+    (repo fitos-infra, suite default, classname scripts.test_ai_env). El plan lo declara
+    como dependencia bloqueante por no estar commiteado.
+  - 'Probado localmente: env -i con PATH y HOME ejecuta docker compose --env-file
+    TMP config --format json sin daemon, por lo que el diseno de los tests es viable
+    sin stack levantado.'
+  - '4.7.2: verification_parts AIA-041 mode automated con dos test_links; la validacion
+    manual (stack con y sin clave) se deja a la entrega. Las fases no tocan datos
+    persistentes (changes_data false, sin migraciones).'
+  - 'El test cubre el Then de AIA-041: siete nombres en backend, ninguno en otros
+    servicios ni build args, sin NEXT_PUBLIC_ con AI/DEVEXPERT, valores resueltos
+    con env vacio y con clave fixture, y .env.example documentado sin secretos. La
+    fase docs (README) no tiene test propio, aceptable al no requerirlo 4.7.2.'
+  conclusion: 'El plan cubre AIA-041 y las fases verify (compose, test, docs) de forma
+    consistente con el codigo fijado y las decisiones citadas. Limites: no se ejecuto
+    el script de test (aun no existe); la heuristica de token con forma de clave en
+    .env.example queda a criterio de la implementacion, sin bloquear.'
+  data_changes: []
+phase_reviews:
+  compose:
+    fingerprint: 69aeba7be4b0d8ae5bc1e3311affce4266c02c6805d4e79d24695e1969dfe5da
+    review: *id001
+  test:
+    fingerprint: 73e8a0203d736fb9b3c12efdcb380456f7a2cc58e580f289af244cc98a869dca
+    review: *id001
+  docs:
+    fingerprint: eb5e811439b20d8e4a553b40ed5c0b98d5f705c9417d21ba04c181539daf47dd
+    review: *id001
+markdown_sha256: 45702721ed31d25396917fa9eba601a7579cbcf4cbfd59330cccc2cf1a87fadd
+completed_phases: []
