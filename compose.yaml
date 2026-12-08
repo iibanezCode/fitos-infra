@@ -3,6 +3,14 @@ name: fitos
 services:
   backend:
     build: ../fitos-backend
+    environment:
+      DEVEXPERT_API_KEY: ${DEVEXPERT_API_KEY:-}
+      DEVEXPERT_BASE_URL: ${DEVEXPERT_BASE_URL:-https://inference.devexpert.io/v1}
+      DEVEXPERT_CHAT_MODEL: ${DEVEXPERT_CHAT_MODEL:-chat}
+      FITOS_AI_ASSISTANT_ENABLED: ${FITOS_AI_ASSISTANT_ENABLED:-false}
+      FITOS_AI_PROVIDER: ${FITOS_AI_PROVIDER:-real}
+      FITOS_AI_PLANNING_TIMEOUT_SECONDS: ${FITOS_AI_PLANNING_TIMEOUT_SECONDS:-15}
+      FITOS_AI_ANSWERING_TIMEOUT_SECONDS: ${FITOS_AI_ANSWERING_TIMEOUT_SECONDS:-30}
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
       interval: 5s

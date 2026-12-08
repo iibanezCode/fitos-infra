@@ -28,6 +28,15 @@ SMTP and the object-storage API are available on the Compose network.
 PostgreSQL and MinIO are provisioned for later application features. The
 health endpoint only checks the FastAPI process.
 
+## AI assistant settings
+
+The seven AI settings in `.env.example` are passed only to the backend. The
+assistant is disabled by default (`FITOS_AI_ASSISTANT_ENABLED=false`). Copy the
+example to the untracked `.env` and set `FITOS_AI_ASSISTANT_ENABLED=true` to
+enable it. `FITOS_AI_PROVIDER=fake` is for demos without a key only. For the
+real provider, set `FITOS_AI_PROVIDER=real` and keep `DEVEXPERT_API_KEY` in
+`.env`.
+
 Run `docker compose down` to stop the services. The database and object
 storage volumes persist between starts.
 
