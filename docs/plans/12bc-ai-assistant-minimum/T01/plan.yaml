@@ -1,0 +1,182 @@
+phases:
+- id: compose
+  paths:
+  - compose.yaml
+  - .env.example
+  - .gitignore
+  review_depends_on: []
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - compose
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_ai_settings_reach_only_the_backend
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_settings_without_secrets
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - compose
+  changes_data: false
+verification_parts:
+- case: AIA-041
+  mode: automated
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_ai_settings_reach_only_the_backend
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_settings_without_secrets
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: 12bc-ai-assistant-minimum
+revision: b21f8547ddda1a79eed57ae6d39a950b765c1761
+base: 3dbb839c6f49f494180b4a89823bf5502ce852ba
+agreement: fd30b3c8f505f255933be4257770ab76ad4936f67cb5197d24d7379ed6b23d04
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: AI environment variables for the backend and .env.example
+  cases:
+  - AIA-041
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml y plan.md de la request (fases compose, test, docs; verification_parts;
+    test_links)
+  - caso AIA-041 en delta_AIA.md y decisiones D02, D14, D20, D28
+  - docs/ai/environment.md (defaults de base URL y modelo)
+  - 'fitos-infra en 3dbb839c: compose.yaml, .env.example, .gitignore, scripts/smoke.sh,
+    README.md, AGENTS.md'
+  - suite default de fitos-infra en fitos-docs/product.yaml (cambio local sin commit)
+  - DSDD show.py --model 4.7.2
+  evidence:
+  - 'compose.yaml fijado: backend sin bloque environment, frontend solo FITOS_API_URL;
+    el plan anade las siete variables solo a backend como ${NAME:-default}, coherente
+    con AIA-041 y D14/D28 (CHAT_PRO, IMAGE, EMBEDDING excluidos).'
+  - 'Defaults del plan: flag false (D02), provider real (D20), timeouts 15/30 (D28),
+    base URL https://inference.devexpert.io/v1 y modelo chat (environment.md); .env.example
+    con fake y flag false, clave vacia, comentario de uso solo demo (D20).'
+  - .env.example fijado tiene seis variables locales sin AI; .gitignore ya ignora
+    .env y .env.* salvo el example, y el plan anade artifacts/ para el JUnit.
+  - product.yaml local declara suite default con command sh scripts/test-ai-env.sh,
+    junit artifacts/infra-tests.xml y requires sh, docker, python3; coincide con test_links
+    (repo fitos-infra, suite default, classname scripts.test_ai_env). El plan lo declara
+    como dependencia bloqueante por no estar commiteado.
+  - 'Probado localmente: env -i con PATH y HOME ejecuta docker compose --env-file
+    TMP config --format json sin daemon, por lo que el diseno de los tests es viable
+    sin stack levantado.'
+  - '4.7.2: verification_parts AIA-041 mode automated con dos test_links; la validacion
+    manual (stack con y sin clave) se deja a la entrega. Las fases no tocan datos
+    persistentes (changes_data false, sin migraciones).'
+  - 'El test cubre el Then de AIA-041: siete nombres en backend, ninguno en otros
+    servicios ni build args, sin NEXT_PUBLIC_ con AI/DEVEXPERT, valores resueltos
+    con env vacio y con clave fixture, y .env.example documentado sin secretos. La
+    fase docs (README) no tiene test propio, aceptable al no requerirlo 4.7.2.'
+  conclusion: 'El plan cubre AIA-041 y las fases verify (compose, test, docs) de forma
+    consistente con el codigo fijado y las decisiones citadas. Limites: no se ejecuto
+    el script de test (aun no existe); la heuristica de token con forma de clave en
+    .env.example queda a criterio de la implementacion, sin bloquear.'
+  data_changes: []
+phase_reviews:
+  compose:
+    fingerprint: 69aeba7be4b0d8ae5bc1e3311affce4266c02c6805d4e79d24695e1969dfe5da
+    review: *id001
+  test:
+    fingerprint: 73e8a0203d736fb9b3c12efdcb380456f7a2cc58e580f289af244cc98a869dca
+    review: *id001
+  docs:
+    fingerprint: eb5e811439b20d8e4a553b40ed5c0b98d5f705c9417d21ba04c181539daf47dd
+    review: *id001
+markdown_sha256: 45702721ed31d25396917fa9eba601a7579cbcf4cbfd59330cccc2cf1a87fadd
+completed_phases:
+- compose
+- test
+- docs
+plan_check:
+  tested: 5167ab1056cbf696b673bdaac610e1018f3ac0bd
+  markdown_sha256: 45702721ed31d25396917fa9eba601a7579cbcf4cbfd59330cccc2cf1a87fadd
+  review:
+    examined:
+    - request.json y plan.md revisado (fases compose, test, docs; test_links; verification_parts
+      AIA-041)
+    - git diff 3dbb839c..HEAD en el worktree de fitos-infra (compose.yaml, .env.example,
+      .gitignore, README.md, scripts/test-ai-env.sh, plan.md/plan.yaml)
+    - caso AIA-041 en delta_AIA.md
+    - intento de suite 763234c3b40d473f y su junit-0.xml
+    evidence:
+    - 'compose: backend gana environment con las siete variables como ${NAME:-default}
+      (key vacia, base URL https://inference.devexpert.io/v1, modelo chat, flag false,
+      provider real, timeouts 15 y 30); frontend y demas servicios sin cambios ni
+      NEXT_PUBLIC_ de AI. .env.example anade las siete con fake, flag false, clave
+      vacia y comentario de demo-only; sin CHAT_PRO/IMAGE/EMBEDDING. .gitignore anade
+      artifacts/.'
+    - 'test: scripts/test-ai-env.sh ejecuta docker compose --env-file TMP config --format
+      json bajo env -i con solo PATH y HOME, con env file vacio y con clave fixture;
+      verifica siete nombres en backend, valores por defecto resueltos, clave llegando
+      a backend, ausencia en otros servicios (environment y build args, valor fixture
+      incluido), ausencia de NEXT_PUBLIC_ con AI/DEVEXPERT; .env.example sin secretos
+      (clave vacia, sin valores *_KEY ni tokens con forma de clave). JUnit con classname
+      scripts.test_ai_env y los dos nombres exactos de test_links, usa python3 -I.'
+    - 'docs: README con seccion de ajustes AI (flag por defecto false, fake solo demo,
+      real requiere clave en .env no versionado).'
+    - 'Suite: el intento 763234c3b40d473f es completo y su junit-0.xml muestra 2 tests,
+      0 failures, 0 errors, con los dos test names enlazados.'
+    conclusion: 'Cada fase del plan esta implementada y los dos tests de AIA-041 pasan
+      sobre el commit probado; no falta trabajo. Limite: la validacion manual (stack
+      con y sin clave) queda para la entrega, segun el plan, y no se reejecuto la
+      suite en esta evaluacion.'
+    data_changes: []
+tested: 5167ab1056cbf696b673bdaac610e1018f3ac0bd
+configuration_specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+local_attempts:
+- attempt: 763234c3b40d473f
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: 5167ab1056cbf696b673bdaac610e1018f3ac0bd
+    contracts:
+      contracts: {}
+      points:
+        AIA-041/task-part: 2d47189587f36b133dd087b3327a176a57f8afab61426fb1aced8864a10b08e5
+        TASK/phase-test: 6d92f3e565c3016b8558b8e4d70fdb5c0f9b0f453f3c16066cff4a62e6124806
+    environment: {}
+  reports:
+    junit-0.xml: da12162e1c1ed220b09dd6991d0e1969c4bf78664faafcfa1b4672e96447f0d5
+  log: 3df9384c6fb4923601e612dcd8c0521ed9a7ae89c50e47fbfe2612386010f53c
+  specs_sha: 1952aadceec64b845561878ecd95d88e539d362b
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-12bc-ai-assistant-minimum-T01-fitos-infra/14a0416dbe68e4242825bf197b13fc9822c0aa14859b920cf65d07f87b378af5/763234c3b40d473f
