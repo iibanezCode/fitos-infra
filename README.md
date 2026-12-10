@@ -37,6 +37,24 @@ enable it. `FITOS_AI_PROVIDER=fake` is for demos without a key only. For the
 real provider, set `FITOS_AI_PROVIDER=real` and keep `DEVEXPERT_API_KEY` in
 `.env`.
 
+## Demo data
+
+With the stack running, `./scripts/seed-demo.sh` loads the demo member and
+their data by running `python -m app.seed_demo` inside the `backend`
+container. The script sets `FITOS_ALLOW_DEMO_SEED=true` for that run only
+(`docker compose exec -e`); the variable is never part of the stack
+environment, `compose.yaml` or `.env.example`.
+
+Rerunning the script on the same day changes nothing. The dates are relative to
+the run day, so a rerun on a later day needs `./scripts/seed-demo.sh --reset`,
+which deletes the demo data (members with the `demo.fitos.local` email domain)
+and seeds it again.
+
+Demo credentials (fixed, local use only):
+
+- Email: `demo@demo.fitos.local`
+- Password: `FitOS-Demo-2026!`
+
 Run `docker compose down` to stop the services. The database and object
 storage volumes persist between starts.
 

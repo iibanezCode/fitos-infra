@@ -99,6 +99,50 @@ class AiEnvironmentTests(unittest.TestCase):
             )
 
 
+    def test_seed_demo_script_is_a_posix_sh_executable(self):
+        script = ROOT / "scripts/seed-demo.sh"
+        self.assertTrue(script.is_file())
+        self.assertTrue(os.access(script, os.X_OK))
+        self.assertEqual(script.read_text().splitlines()[0], "#!/bin/sh")
+        self.assertEqual(subprocess.run(["sh", "-n", str(script)]).returncode, 0)
+
+    def test_seed_demo_script_sets_the_permission_only_for_its_run(self):
+        variable = "FITOS_ALLOW_DEMO_SEED"
+        for name in ("compose.yaml", ".env.example"):
+            self.assertNotIn(variable, (ROOT / name).read_text(), name)
+        with tempfile.TemporaryDirectory() as directory:
+            fake = Path(directory) / "docker"
+            log = Path(directory) / "calls.log"
+            fake.write_text(
+                "#!/bin/sh\n"
+                f"printf '%s|%s\\n' \"$*\" \"${{{variable}:-unset}}\" >> '{log}'\n"
+            )
+            fake.chmod(0o755)
+            env = {key: value for key, value in os.environ.items() if key != variable}
+            env["PATH"] = f"{directory}:{env.get('PATH', '')}"
+            script = str(ROOT / "scripts/seed-demo.sh")
+            for args, tail in (([], "app.seed_demo"), (["--reset"], "app.seed_demo --reset")):
+                log.write_text("")
+                result = subprocess.run([script, *args], cwd=directory, env=env,
+                                        text=True, capture_output=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                call, inherited = log.read_text().strip().split("|")
+                self.assertEqual(
+                    call, f"compose exec -T -e {variable}=true backend python -m {tail}")
+                self.assertEqual(inherited, "unset")
+            log.write_text("")
+            result = subprocess.run([script, "--unknown"], cwd=directory, env=env,
+                                    text=True, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertEqual(log.read_text(), "")
+
+    def test_readme_documents_the_seed_script_and_credentials(self):
+        readme = (ROOT / "README.md").read_text()
+        for text in ("scripts/seed-demo.sh", "--reset", "demo@demo.fitos.local", "FitOS-Demo-2026!"):
+            self.assertIn(text, readme)
+        self.assertGreaterEqual(len("FitOS-Demo-2026!"), 12)
+
+
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(AiEnvironmentTests)
 tests = list(suite)
 result = unittest.TestResult()
