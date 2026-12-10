@@ -1,0 +1,123 @@
+phases:
+- id: script
+  paths:
+  - scripts/seed-demo.sh
+  review_depends_on: []
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - script
+  - docs
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_seed_demo_script_is_a_posix_sh_executable
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_seed_demo_script_sets_the_permission_only_for_its_run
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_seed_script_and_credentials
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - script
+  changes_data: false
+verification_parts:
+- case: DEM-009
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_seed_demo_script_is_a_posix_sh_executable
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_seed_demo_script_sets_the_permission_only_for_its_run
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_seed_script_and_credentials
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: demo-seed
+revision: a9f7204dc7c2bda4e8d5768e675d98b53abe45c6
+base: 78b9fc21b1e66dfdef7214255a98fcc009d5e218
+agreement: e9b3f8f47ca1ec38d85d2e710d1f22029cab63a1903bb7acc415a7ca0237cef4
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: Seed script and README
+  cases:
+  - DEM-009
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases script, test, docs; paths, review_depends_on, test_links,
+    verification_parts, changes_data)
+  - delta_DEM.md (DEM-R05, DEM-009, DEM-R02 password rule) and decisions.md (D05,
+    D06, D08, D10, D12) and propose.yaml task T01 fitos-infra
+  - 'fitos-infra at 78b9fc21: compose.yaml, .env.example, scripts/smoke.sh, scripts/test-ai-env.sh,
+    README.md, .gitignore, AGENTS.md, the previous 12bc plan.yaml'
+  - fitos-backend Dockerfile (working tree, not pinned) for the runtime image
+  evidence:
+  - DEM-R05 asks for a script that seeds via the backend container with the variable
+    set for that run only, and a README documenting script, reset option and credentials.
+    Phase script covers the exec with -e FITOS_ALLOW_DEMO_SEED=true and --reset; phase
+    docs covers the README section; the test phase covers both.
+  - Service name backend exists in compose.yaml at the pinned commit; compose.yaml
+    and .env.example contain no FITOS_ALLOW_DEMO_SEED, and the plan adds a test that
+    keeps it that way (D05, DEM-009 'without the permission variable in the stack
+    environment'). The backend runtime image copies app/ and runs python at WORKDIR
+    /app, so python -m app.seed_demo resolves.
+  - 'Paths: scripts/seed-demo.sh and README.md are new/existing at the pinned tree;
+    scripts/test-ai-env.sh exists, has classname scripts.test_ai_env, embeds a unittest
+    class and writes artifacts/infra-tests.xml from every test method, so the three
+    new test names will appear with that classname. Existing scripts are mode 100755,
+    consistent with the executable test.'
+  - 'review_depends_on: script has none; docs depends on script; test depends on script
+    and docs. This is acyclic and test reviews both artifacts it checks. The three
+    test_links match the names in plan.md and in verification_parts for DEM-009 (mode
+    automated contribution to a manual case, as the propose point is manual with empty
+    tests).'
+  - 'Persisted data: the plan edits only a shell script, a README and a test file;
+    no migration, schema, volume, compose or .env.example change; changes_data false
+    in all phases is correct. The script''s runtime effect on the demo DB (seed/reset)
+    is owned by backend T01/T02, not by this repo''s persisted state, so data_changes
+    is empty. I did not inspect the backend seed code.'
+  - Password FitOS-Demo-2026! is 16 characters, meeting DEM-R02 (at least 12) and
+    the README-test threshold; D08 requires the same password in backend T01, whose
+    plan is not pinned in dependencies, so cross-repo equality is not verifiable here.
+  conclusion: 'The plan covers DEM-R05 and the infra contribution to DEM-009 for phases
+    script, test and docs; paths, dependencies and test links are consistent with
+    the pinned code. Non-blocking notes: the script phase says ''any other argument''
+    exits 2 but the test only checks an unknown option, so extra arguments after --reset
+    are left to the implementer; the end-to-end run needs backend T01/T02 and is manual
+    at delivery.'
+  data_changes: []
+phase_reviews:
+  script:
+    fingerprint: 261f981ce078654354e3f12c4253409feff1522f68824f4321e2a928826e5b6f
+    review: *id001
+  test:
+    fingerprint: 0122932f6e4468bafdb396cb106ee3e4e5c077ee283cad9cc543f58b2831e6c3
+    review: *id001
+  docs:
+    fingerprint: 1feb7a59fd6739263eea242e96e5d28d6a9ff2cccda308af3257f7db5bb6e79b
+    review: *id001
+markdown_sha256: 17a48a8b329f68380391d0ef644dc1ac9424f073dae8280b9a70506a12d69dae
+completed_phases: []
