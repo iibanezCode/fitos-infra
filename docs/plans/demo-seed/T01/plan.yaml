@@ -63,7 +63,7 @@ task_definition:
   cases:
   - DEM-009
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -120,4 +120,63 @@ phase_reviews:
     fingerprint: 1feb7a59fd6739263eea242e96e5d28d6a9ff2cccda308af3257f7db5bb6e79b
     review: *id001
 markdown_sha256: 17a48a8b329f68380391d0ef644dc1ac9424f073dae8280b9a70506a12d69dae
-completed_phases: []
+completed_phases:
+- script
+- test
+- docs
+plan_check:
+  tested: a10f59590a60050758927e65c1e6be0f620519d5
+  markdown_sha256: 17a48a8b329f68380391d0ef644dc1ac9424f073dae8280b9a70506a12d69dae
+  review:
+    examined:
+    - plan.md phases script, test, docs
+    - git show a10f595 (scripts/seed-demo.sh, README.md, scripts/test-ai-env.sh)
+    - 'local suite result: 5 tests, 0 failures'
+    evidence:
+    - 'script: seed-demo.sh is executable POSIX sh, resolves the repo root, runs docker
+      compose exec -T -e FITOS_ALLOW_DEMO_SEED=true backend python -m app.seed_demo
+      with --reset only when given, exits 2 on other arguments'
+    - 'test: three planned tests exist with the planned names under classname scripts.test_ai_env,
+      use a fake docker, remove the variable from the environment and run from another
+      cwd'
+    - 'docs: README Demo data section documents the script, --reset, same-day idempotence
+      and the credentials'
+    - compose.yaml and .env.example untouched and checked not to mention the variable
+    conclusion: All reviewed phases are implemented with their tests; the end-to-end
+      run remains manual at delivery and depends on backend T01.
+tested: a10f59590a60050758927e65c1e6be0f620519d5
+configuration_specs_sha: a6deab18749cb14656469c855bc543bfcd086965
+local_attempts:
+- attempt: 5aa86f3f9f2c4091
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: a10f59590a60050758927e65c1e6be0f620519d5
+    contracts:
+      contracts: {}
+      points:
+        DEM-009/task-part: 9d3928220ad0258425597e78f44cc3fefd10d8539acd67bc9195f502b4de3868
+        TASK/phase-test: ae2e031703d9900e5dc228bc322c894f70b990130716aa6be87c1f10be4e2241
+    environment: {}
+  reports:
+    junit-0.xml: b4b7ed30452bcf0a74d43cdb4023ea72567e72fae2fe15b91c6a50c3b320f6c0
+  log: 5af95d3c4ffeb0bb30b26d5eaea65859e0638869403010c80a93481a50bca86d
+  specs_sha: a6deab18749cb14656469c855bc543bfcd086965
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-demo-seed-T01-fitos-infra/db8015a3074ec6ffcc626f933250beaeb4440b4dbbb9067ff2693d08d137fcc7/5aa86f3f9f2c4091
