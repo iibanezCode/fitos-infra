@@ -74,7 +74,7 @@ review:
     decision: adapt
   - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
     decision: adapt
-state: implementing
+state: implemented
 dependencies:
   T08:
     repo: fitos-infra
@@ -129,4 +129,56 @@ phase_reviews:
     fingerprint: b809b29ef63368ce14d1bd568099ea61570b5a5544b03670c5c89b7f25b0fef2
     review: *id001
 markdown_sha256: e07cc9151ad72e89709f452aeb9c0c4889edde237d7ff00c526bccacbedf7204
-completed_phases: []
+completed_phases:
+- infra-check
+plan_check:
+  tested: 017869970144a8e1d1a7698fe6260f2b61d44f03
+  markdown_sha256: e07cc9151ad72e89709f452aeb9c0c4889edde237d7ff00c526bccacbedf7204
+  review:
+    examined:
+    - reviewed plan.md phase infra-check and verification part OFF-050
+    - git diff of the task worktree against base 2908835 (only the plan files)
+    - suite attempt d6aa506671264414 at 017869970144 and its junit-0.xml
+    evidence:
+    - Changed paths are only docs/plans/10de-open-food-facts/T12/plan.md and plan.yaml,
+      as planned (no compose, README or .env.example change).
+    - 'junit-0.xml: suite scripts.test_ai_env tests=11 failures=0 errors=0, including
+      the three linked OFF-050 tests test_off_base_url_reaches_only_the_backend_with_the_real_default,
+      test_env_example_documents_the_off_base_url and test_readme_documents_https_and_the_off_base_url.'
+    conclusion: All planned work is done and tested; no missing work.
+tested: 017869970144a8e1d1a7698fe6260f2b61d44f03
+configuration_specs_sha: 1e6d270dda1204437fec51ad1a856e5417995ac7
+local_attempts:
+- attempt: d6aa506671264414
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: 017869970144a8e1d1a7698fe6260f2b61d44f03
+    contracts:
+      contracts: {}
+      points:
+        OFF-050/task-part: ffd45e707ad60e69788ffaf5f7fd4a035ca5455ce723bbeedfc456c57010ce08
+        TASK/phase-infra-check: ed99d8f5bc0de70016d4891a336ffe8896c1f8eefd2c764caff85020a0bdf867
+    environment: {}
+  reports:
+    junit-0.xml: 4ae96bf1f633c9d784ec8b3171fb2790adaa4ecad46dbb7a97b98b2c3da6d1f5
+  log: 580babf6e85f6f60d4a2f9cf376377503fa1dbaf557a5036d6a4e0021cd54004
+  specs_sha: 1e6d270dda1204437fec51ad1a856e5417995ac7
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-10de-open-food-facts-T12-fitos-infra/9379137f36ee7b3b580bb222e1ae01f707c5880213663f3c3da003e24c1c6ac7/d6aa506671264414
