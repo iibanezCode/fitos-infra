@@ -1,0 +1,117 @@
+phases:
+- id: compose
+  paths:
+  - compose.yaml
+  - .env.example
+  review_depends_on: []
+  changes_data: false
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - compose
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - compose
+  - docs
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_off_base_url_reaches_only_the_backend_with_the_real_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_off_base_url
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_https_and_the_off_base_url
+verification_parts:
+- case: OFF-050
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_off_base_url_reaches_only_the_backend_with_the_real_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_off_base_url
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_https_and_the_off_base_url
+schema: 1
+repo: fitos-infra
+task: T08
+proposal: 10de-open-food-facts
+revision: 5701ae96337c6111fb7ff60770868fd07790a5bd
+base: c2e837e642d18ec599cade71e1bc844695bf4080
+agreement: 1ef2b00f206d3626619e1a0969ef0f575513da44fd9b4fee1acb1d9a973a0c59
+task_definition:
+  id: T08
+  repo: fitos-infra
+  title: HTTPS for the camera and the service URL in compose and the README
+  priority: 2
+  cases:
+  - OFF-050
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md phases compose, docs, test
+  - propose decisions.md D15
+  - delta_OFF.md OFF-R12 and OFF-050
+  - propose.yaml task T08
+  - contracts/food-search-api.md settings table
+  - pinned fitos-infra compose.yaml, .env.example, README.md, scripts/test-ai-env.sh
+    at c2e837e
+  - fitos-backend app/off/config.py
+  evidence:
+  - 'Scope: D15/OFF-R12 require README HTTPS (mkcert, localhost), typed codes work
+    without HTTPS, FITOS_OFF_BASE_URL documented, compose passing it with default
+    https://world.openfoodfacts.org; the plan covers each in compose (compose.yaml,
+    .env.example), docs (README.md) and test phases, and excludes Caddy/HTTPS stack
+    changes as D15 requires.'
+  - Default matches backend DEFAULT_BASE_URL and the contract ('Compose passes it
+    through with this default'); backend reads FITOS_OFF_BASE_URL with trailing slash
+    stripped.
+  - Paths exist at the pinned base (compose.yaml backend.environment uses ${VAR:-default}
+    pattern, .env.example AI block, README, scripts/test-ai-env.sh with classname
+    scripts.test_ai_env); each phase's paths are disjoint and cover the described
+    edits.
+  - 'review_depends_on is coherent: docs on compose, test on compose and docs; no
+    cycles.'
+  - 'test_links: three tests with classname scripts.test_ai_env, same suite default,
+    names match plan.md; the suite generates testcases from the embedded unittest
+    with that classname; verification_parts for OFF-050 (Infra: Manual) list the same
+    tests as an automated contribution.'
+  - 'Data: all phases changes_data false; the change is one env pass-through variable,
+    docs and tests, no volumes, migrations or persisted data. Inspection limited to
+    the plan and pinned config files.'
+  conclusion: The plan covers the T08 scope (OFF-050 / OFF-R12 / D15) with correct
+    paths, dependencies and test links and declares no persisted-data change; no gaps
+    found.
+  data_changes: []
+phase_reviews:
+  compose:
+    fingerprint: 9c3646964dd190f5f9e3c45708b9e27143a6c1fc798779011ff5d2c2d13db505
+    review: *id001
+  docs:
+    fingerprint: 839f0beaf3ab918e612dd60dc3a7ec3bf149489649dc19a080beaa3c554a042a
+    review: *id001
+  test:
+    fingerprint: 7444dcc2979f9a4f31e033977ff753d48f23145f55c1eafcfc4c3523835bd418
+    review: *id001
+markdown_sha256: 10a0d81c08ae6297254420c65729d89a67d83aac6e7ad051ea1f7cc8639bf412
+completed_phases: []
