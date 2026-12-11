@@ -11,6 +11,7 @@ services:
       FITOS_AI_PROVIDER: ${FITOS_AI_PROVIDER:-real}
       FITOS_AI_PLANNING_TIMEOUT_SECONDS: ${FITOS_AI_PLANNING_TIMEOUT_SECONDS:-15}
       FITOS_AI_ANSWERING_TIMEOUT_SECONDS: ${FITOS_AI_ANSWERING_TIMEOUT_SECONDS:-30}
+      FITOS_OFF_BASE_URL: ${FITOS_OFF_BASE_URL:-https://world.openfoodfacts.org}
     healthcheck:
       test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/health', timeout=3).close()"]
       interval: 5s
