@@ -37,6 +37,40 @@ enable it. `FITOS_AI_PROVIDER=fake` is for demos without a key only. For the
 real provider, set `FITOS_AI_PROVIDER=real` and keep `DEVEXPERT_API_KEY` in
 `.env`.
 
+## Open Food Facts
+
+The backend looks foods up in Open Food Facts. `FITOS_OFF_BASE_URL` sets the
+base URL of that API; its default is `https://world.openfoodfacts.org`.
+`compose.yaml` passes it to the backend only, with that default, so the stack
+works without setting it. Set it in the untracked `.env` only to point the
+backend at a local fake or mirror.
+
+## HTTPS for the phone camera
+
+Scanning a barcode with the phone camera needs a secure context: the page must
+be served over HTTPS (or from `localhost`). The stack serves plain HTTP on
+`127.0.0.1`, and this repository does not change that. Typing the barcode
+manually always works, without HTTPS, so the camera is optional.
+
+To use the camera on a phone, serve the stack over HTTPS yourself, outside
+this Compose stack:
+
+1. Install [mkcert](https://github.com/FiloSottile/mkcert) and run
+   `mkcert -install` to create a local certificate authority.
+2. Create a certificate for the name or IP address the phone will use, for
+   example `mkcert 192.168.1.20 localhost`.
+3. Put an HTTPS reverse proxy that uses that certificate in front of
+   `http://127.0.0.1:8080` (the published FitOS port).
+4. Install the mkcert root CA on the phone (`mkcert -CAROOT` shows where it
+   is) and trust it, so the browser accepts the certificate.
+5. Open the HTTPS address on the phone. The page loads over HTTPS with a
+   trusted certificate and the camera becomes available.
+
+Alternatively, make the page origin `localhost` on the device that has the
+camera, for example by forwarding the phone's `localhost:8080` to the computer
+running the stack; `localhost` counts as a secure context without a
+certificate.
+
 ## Demo data
 
 With the stack running, `./scripts/seed-demo.sh` loads the demo member and

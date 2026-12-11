@@ -143,6 +143,34 @@ class AiEnvironmentTests(unittest.TestCase):
         self.assertGreaterEqual(len("FitOS-Demo-2026!"), 12)
 
 
+    def test_off_base_url_reaches_only_the_backend_with_the_real_default(self):
+        name = "FITOS_OFF_BASE_URL"
+        real = "https://world.openfoodfacts.org"
+        with tempfile.TemporaryDirectory() as directory:
+            empty_file = Path(directory) / "empty.env"
+            custom_file = Path(directory) / "custom.env"
+            empty_file.write_text("")
+            custom_file.write_text(f"{name}=http://off-fake:9000\n")
+            for env_file, expected in ((empty_file, real), (custom_file, "http://off-fake:9000")):
+                services = compose_config(env_file)["services"]
+                self.assertEqual(as_mapping(services["backend"].get("environment")).get(name), expected)
+                for service_name, service in services.items():
+                    if service_name != "backend":
+                        self.assertNotIn(name, as_mapping(service.get("environment")), service_name)
+
+    def test_env_example_documents_the_off_base_url(self):
+        assignments = dict(
+            line.split("=", 1) for line in (ROOT / ".env.example").read_text().splitlines()
+            if line.strip() and not line.startswith("#"))
+        self.assertEqual(assignments.get("FITOS_OFF_BASE_URL"), "https://world.openfoodfacts.org")
+
+    def test_readme_documents_https_and_the_off_base_url(self):
+        readme = (ROOT / "README.md").read_text()
+        for text in ("FITOS_OFF_BASE_URL", "https://world.openfoodfacts.org", "mkcert",
+                     "HTTPS", "localhost", "secure context", "manually always works"):
+            self.assertIn(text, readme)
+
+
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(AiEnvironmentTests)
 tests = list(suite)
 result = unittest.TestResult()
