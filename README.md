@@ -45,6 +45,16 @@ base URL of that API; its default is `https://world.openfoodfacts.org`.
 works without setting it. Set it in the untracked `.env` only to point the
 backend at a local fake or mirror.
 
+## Community settings
+
+Two community settings are passed only to the backend and are documented in
+`.env.example`. `FITOS_OPERATOR_EMAIL` is the address that receives report
+emails; its default is `operator@fitos.local`, and locally Mailpit captures
+those emails. `FITOS_PUBLIC_PROFILE_ENABLED` turns on the public profile at
+`/u/[handle]`; it is `false` by default and stays off until the legal
+checklist is met. While it is off, a profile field cannot be saved as
+`public`. Set either in the untracked `.env` to change it.
+
 ## HTTPS for the phone camera
 
 Scanning a barcode with the phone camera needs a secure context: the page must
