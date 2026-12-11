@@ -1,0 +1,126 @@
+phases:
+- id: compose
+  paths:
+  - compose.yaml
+  - .env.example
+  review_depends_on: []
+  changes_data: false
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - compose
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - compose
+  - docs
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_community_settings_reach_only_the_backend_with_their_defaults
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_community_settings
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_community_settings
+verification_parts:
+- case: COM-077
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_community_settings_reach_only_the_backend_with_their_defaults
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_community_settings
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_community_settings
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: 14-community
+revision: b764aa05442737da532b74483e800c556fd23414
+base: 5bc102eccd3e3fb5d7cb7af5f615f52c66aa3171
+agreement: b4e624cb6bcc04a229bad5a1813033ff03e3c8df1ea7365694b25f245ce2a4ef
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: Compose settings for the operator email and the public flag
+  cases:
+  - COM-077
+review:
+  reason: Record the decisions of the three findings of 14-community
+  actor: Igor Ibañez
+  proposal_changed: false
+  affected: []
+  decisions:
+  - finding: fitos-backend-T01-Fc55fc8d89ef144f087b63f61a35b508d
+    decision: adapt
+  - finding: fitos-backend-T02-Fd2762ec4a72c463099117c7097e1bf95
+    decision: adapt
+  - finding: fitos-backend-T02-F7267248187554173b3f7ebd4d3ebc345
+    decision: adapt
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (phases compose, docs, test; verification_parts COM-077)
+  - COM-R12 and COM-077 in fitos-docs propose/14-community/spec-deltas/delta_COM.md
+  - decisions.md D03, D19, D27, D33, D34
+  - contracts/community-api.md (flag and FITOS_OPERATOR_EMAIL clauses, lines 26 and
+    99)
+  - propose.yaml task T01 and the COM-077 verification (manual, infra)
+  - 'fitos-infra at 5bc102e: compose.yaml, .env.example, README.md, scripts/test-ai-env.sh,
+    .gitignore'
+  evidence:
+  - compose.yaml backend.environment already uses the ${VAR:-default} pattern; adding
+    the two variables there and only there satisfies COM-R12 and the defaults in COM-077
+    (operator@fitos.local, false); frontend has only FITOS_API_URL, so web receives
+    neither.
+  - .env.example has one commented block per backend setting group; a Community block
+    with both defaults matches COM-077 'documents both'. The existing key-shape test
+    regex does not match operator@fitos.local or false, so no regression.
+  - README has an 'Open Food Facts' section as a model; Mailpit is already named in
+    the README, so the Mailpit assertion in the readme test is weak but harmless;
+    the plan also asserts both names, the default and flag off.
+  - scripts/test-ai-env.sh uses classname scripts.test_ai_env and writes JUnit with
+    the method names; the three test_links names and classname fit this mechanism,
+    and compose_config uses env -i with a temp env file (render only), so tests do
+    not depend on a local .env (git-ignored).
+  - Contract and D19 match the README wording (public cannot be saved while off);
+    D27 matches the default and Mailpit. Phase review_depends_on ordering (docs on
+    compose, test on compose and docs) is coherent. Findings 1 to 3 of the review
+    concern fitos-backend/fitos-web and do not affect this task (proposal_changed
+    false, affected empty).
+  conclusion: 'The plan covers COM-R12 and COM-077 for the infra repo: two compose
+    lines, two .env.example lines, a README section and three automated tests contributing
+    to the manual case. No persisted data is changed and no Caddy or service change
+    is needed.'
+  data_changes: []
+phase_reviews:
+  compose:
+    fingerprint: 96dec90b87cc439e099062adc7abf5a5329a900fa5745ae2221d6c83440b3be4
+    review: *id001
+  docs:
+    fingerprint: 149b996c5da1038ee8cb4f144eac89c03cd00e3ab5e4192dde7c1e9ada92de6b
+    review: *id001
+  test:
+    fingerprint: b66adf9c528b5c23d86be7385e719bc113a9ae2aff6a8eccc3313d8cf302f2c9
+    review: *id001
+markdown_sha256: ae4e5096eb3cde581ce19b74ed82647948b8d77dd9b6e48cb73960ca884ed3dd
+completed_phases: []
