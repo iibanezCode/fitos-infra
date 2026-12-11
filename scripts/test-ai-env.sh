@@ -171,6 +171,44 @@ class AiEnvironmentTests(unittest.TestCase):
             self.assertIn(text, readme)
 
 
+    def test_community_settings_reach_only_the_backend_with_their_defaults(self):
+        defaults = {"FITOS_OPERATOR_EMAIL": "operator@fitos.local",
+                    "FITOS_PUBLIC_PROFILE_ENABLED": "false"}
+        custom = {"FITOS_OPERATOR_EMAIL": "ops@example.test",
+                  "FITOS_PUBLIC_PROFILE_ENABLED": "true"}
+        with tempfile.TemporaryDirectory() as directory:
+            empty_file = Path(directory) / "empty.env"
+            custom_file = Path(directory) / "custom.env"
+            empty_file.write_text("")
+            custom_file.write_text("".join(f"{k}={v}\n" for k, v in custom.items()))
+            for env_file, expected in ((empty_file, defaults), (custom_file, custom)):
+                services = compose_config(env_file)["services"]
+                backend_env = as_mapping(services["backend"].get("environment"))
+                for name, value in expected.items():
+                    self.assertEqual(backend_env.get(name), value)
+                for service_name, service in services.items():
+                    if service_name == "backend":
+                        continue
+                    build = service.get("build")
+                    build_args = as_mapping(build.get("args")) if isinstance(build, dict) else {}
+                    for name in expected:
+                        self.assertNotIn(name, as_mapping(service.get("environment")), service_name)
+                        self.assertNotIn(name, build_args, service_name)
+
+    def test_env_example_documents_the_community_settings(self):
+        assignments = dict(
+            line.split("=", 1) for line in (ROOT / ".env.example").read_text().splitlines()
+            if line.strip() and not line.startswith("#"))
+        self.assertEqual(assignments.get("FITOS_OPERATOR_EMAIL"), "operator@fitos.local")
+        self.assertEqual(assignments.get("FITOS_PUBLIC_PROFILE_ENABLED"), "false")
+
+    def test_readme_documents_the_community_settings(self):
+        readme = (ROOT / "README.md").read_text()
+        for text in ("FITOS_OPERATOR_EMAIL", "operator@fitos.local", "Mailpit",
+                     "FITOS_PUBLIC_PROFILE_ENABLED", "`false` by default"):
+            self.assertIn(text, readme)
+
+
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(AiEnvironmentTests)
 tests = list(suite)
 result = unittest.TestResult()
