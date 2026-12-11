@@ -1,0 +1,132 @@
+phases:
+- id: infra-check
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on: []
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_off_base_url_reaches_only_the_backend_with_the_real_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_off_base_url
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_https_and_the_off_base_url
+verification_parts:
+- case: OFF-050
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_off_base_url_reaches_only_the_backend_with_the_real_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_off_base_url
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_https_and_the_off_base_url
+schema: 1
+repo: fitos-infra
+task: T12
+proposal: 10de-open-food-facts
+revision: 1e6d270dda1204437fec51ad1a856e5417995ac7
+base: 2908835475a949049e81cd86219f080b57fa4d5c
+agreement: dd8c65af2c2d649113158eed03af35445ff0ddde4e19f596208caae3f859942c
+task_definition:
+  id: T12
+  repo: fitos-infra
+  title: Attest the HTTPS and service URL setup after the agreement change
+  priority: 0
+  depends_on:
+  - T08
+  addresses:
+  - T08
+  cases:
+  - OFF-050
+review:
+  reason: Adapt T06 and T09 web and T08 infra for delivery; no behavior change
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T12
+    repo: fitos-infra
+    reason: new task adapting T08 to the changed agreement, re-attesting OFF-050 with
+      no behavior change
+    source: declared
+  - task: T12
+    repo: fitos-web
+    reason: new task adapting T06 and T09 to the changed agreement, re-attesting their
+      cases with the linked tests and the manual concept reviews, no behavior change
+    source: declared
+  decisions:
+  - finding: fitos-backend-T04-Fea1737765ee0460ba2bf9f8a03d5d850
+    decision: adapt
+  - finding: fitos-web-T10-F79b63127d4c24f2693af6846960424fe
+    decision: adapt
+state: planned
+dependencies:
+  T08:
+    repo: fitos-infra
+    commit: 634097a4f37a9debd8857b10c21b39c63dc50584
+    tested: 58b6322d79e892cc5a0fead4ea4e47cf857591af
+independent_review: &id001
+  examined:
+  - plan.yaml fase infra-check (paths, tests, review_depends_on, changes_data, test_links,
+    verification_parts OFF-050)
+  - plan.md contexto compartido y sección Phase infra-check
+  - propose.yaml T12 fitos-infra (depends_on T08, addresses T08, cases OFF-050)
+  - decisions.md D03 y D15
+  - 'spec-deltas/delta_OFF.md OFF-R12 y OFF-050 (Infra: Manual)'
+  - fitos-infra compose.yaml, .env.example, README.md y scripts/test-ai-env.sh (HEAD
+    2908835, árbol limpio)
+  evidence:
+  - scripts/test-ai-env.sh define en AiEnvironmentTests los tres tests test_off_base_url_reaches_only_the_backend_with_the_real_default,
+    test_env_example_documents_the_off_base_url y test_readme_documents_https_and_the_off_base_url;
+    el JUnit emitido usa classname=scripts.test_ai_env y name=test._testMethodName,
+    coincidiendo con test_links y verification_parts.
+  - 'compose.yaml línea 14: FITOS_OFF_BASE_URL: ${FITOS_OFF_BASE_URL:-https://world.openfoodfacts.org}
+    en el backend; el test comprueba con docker compose config que solo el backend
+    lo recibe, con el default real y con valor personalizado (D03, OFF-R12 parte compose).'
+  - El test del .env.example exige FITOS_OFF_BASE_URL=https://world.openfoodfacts.org;
+    .env.example línea 19 lo cumple (OFF-050 documenta el default).
+  - 'El test del README exige FITOS_OFF_BASE_URL, la URL por defecto, mkcert, HTTPS,
+    localhost, secure context y manually always works; README.md tiene la sección
+    ''HTTPS for the phone camera'' (líneas 58-72) con esos textos y la variable en
+    la línea 43 (OFF-R12: HTTPS con mkcert o localhost, códigos tecleados funcionan
+    sin HTTPS). D15 respetada: HTTPS fuera del stack, solo documentado.'
+  - 'La parte manual de OFF-050 (teléfono con certificado confiable sobre HTTPS) no
+    es automatizable y el plan la deja explícitamente para delivery; la verification_part
+    es mode automated como contribución, coherente con ''Infra: Manual''.'
+  - 'Dependencias: task_definition T12 depends_on T08 con pinned T08 commit 634097a
+    / tested 58b6322, coincide con request.json y propose.yaml. review_depends_on:
+    [] es coherente: T12 no modifica ficheros (solo ejecuta la suite existente) y
+    no hay fases previas de las que depender.'
+  - 'changes_data: false: el plan no modifica compose, .env.example, README, Caddy
+    ni .env, no ejecuta docker up/down (el suite solo renderiza docker compose config);
+    sin migraciones ni volúmenes tocados; data_review.candidates vacío; git status
+    limpio en fitos-infra.'
+  - 'Límite: no ejecuté el suite ni docker (solo lectura); la verificación es estática
+    sobre el código y los nombres de test, el paso verde real lo comprueba el helper
+    al ejecutar la suite.'
+  conclusion: 'El plan cubre el alcance revisado: la fase infra-check reatesta OFF-R12/OFF-050
+    con los tres tests existentes de T08, nombres y classname exactos, sin cambios
+    de código ni de datos persistidos; la parte manual con teléfono queda para delivery.
+    Sin findings ni preguntas.'
+  data_changes: []
+phase_reviews:
+  infra-check:
+    fingerprint: b809b29ef63368ce14d1bd568099ea61570b5a5544b03670c5c89b7f25b0fef2
+    review: *id001
+markdown_sha256: e07cc9151ad72e89709f452aeb9c0c4889edde237d7ff00c526bccacbedf7204
+completed_phases: []
