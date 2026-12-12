@@ -1,0 +1,122 @@
+phases:
+- id: compose
+  paths:
+  - compose.yaml
+  - .env.example
+  review_depends_on: []
+  changes_data: false
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - compose
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - compose
+  - docs
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_allowed_origins_reach_only_the_backend_with_the_local_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_allowed_origins
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_allowed_origins_and_the_demo_reset
+verification_parts:
+- case: SYS-006
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_allowed_origins_reach_only_the_backend_with_the_local_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_allowed_origins
+- case: SYS-007
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_allowed_origins_and_the_demo_reset
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: fixes-and-improvements
+revision: cbc794ad40cb65f2010228ad1a7147f4ccbebaa2
+base: ed7fae69ccdc82339ab4e8811824ea13705fa720
+agreement: 40f491c9d72e10173aebf8991cf15216c041fb99820706e2e6ba5be28d49b890
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: Allowed origins in compose and the README, and the demo reset before a delivery
+  cases:
+  - SYS-006
+  - SYS-007
+review: {}
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md phases compose, docs, test
+  - delta_SYS.md SYS-R05, SYS-006, SYS-007
+  - fitos-infra compose.yaml, .env.example, README.md, infra/Caddyfile, scripts/test-ai-env.sh,
+    scripts/seed-demo.sh at ed7fae69
+  - fitos-backend app/config.py and app/security/csrf.py
+  evidence:
+  - 'config.py line 11: allowed_origins = os.getenv(''FITOS_ALLOWED_ORIGINS'', ''http://localhost:8080,http://127.0.0.1:8080'').split('','')
+    confirms the plan''s claims: default is the two local origins, value replaces
+    the default, split on comma with no stripping.'
+  - csrf.py requires exact membership of the Origin (or Referer-derived origin) in
+    settings.allowed_origins on non-GET requests, so an HTTPS phone origin not listed
+    gets 403 csrf_failed; the plan's rationale and the no-spaces advice are correct.
+  - 'Pinned compose.yaml: backend.environment lists settings with ${NAME:-default}
+    and has no FITOS_ALLOWED_ORIGINS; no other service receives such settings, so
+    adding it to backend only matches the pattern. Caddy publishes 127.0.0.1:${FITOS_PORT:-8080},
+    supporting the FITOS_PORT note and the ''HTTPS proxy is outside the stack'' README
+    framing.'
+  - Pinned .env.example has no entry; existing test_env_example_documents_the_settings_without_secrets
+    rejects non-comment lines without '=', duplicates, *_KEY values and 32+ char key-shaped
+    tokens; the planned real assignment (values contain ':' '/' '.' ',' that break
+    token runs) and a commented example line are compatible.
+  - Pinned README has HTTPS section and Demo data section mentioning seed-demo.sh
+    --reset only for day changes; existing tests only assert presence of strings,
+    so new text does not break them. seed-demo.sh supports --reset.
+  - test-ai-env.sh has compose_config(env_file) and as_mapping helpers and classname
+    scripts.test_ai_env; the three planned tests fit the suite and are linked in test_links
+    and verification_parts for SYS-006 and SYS-007 with names matching the plan.md.
+  - 'Data review: no persisted-data change; candidates empty; the plan declares changes_data
+    false for all phases, consistent with edits to compose, .env.example, README and
+    a test script only. Inspection limited to the listed files.'
+  conclusion: 'The plan covers SYS-R05 for fitos-infra: compose default and passthrough,
+    .env.example and README documentation (including the replace-not-merge behavior
+    and FITOS_PORT caveat), and the demo reset step, with automated tests for the
+    infra contribution; the real phone login stays manual per SYS-006. No gaps or
+    inconsistencies with the pinned code.'
+phase_reviews:
+  compose:
+    fingerprint: f6f94036615a40db3d515deefe79942012ce4772f93b7ab2801037e4bc20c5a7
+    review: *id001
+  docs:
+    fingerprint: 78ee643705e117d74d2c3426fbd9a94e6a23567c86fc1d0304ff455fae8a66d0
+    review: *id001
+  test:
+    fingerprint: d722084fba2445c36debf7ba4e344beb883bc5c34791592a406ae64655a5c79e
+    review: *id001
+markdown_sha256: 3a517da978f9d0d4883c3244195dc68e2b631046389849ce48f9ea79952a07f2
+completed_phases: []
