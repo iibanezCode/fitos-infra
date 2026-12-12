@@ -208,6 +208,43 @@ class AiEnvironmentTests(unittest.TestCase):
                      "FITOS_PUBLIC_PROFILE_ENABLED", "`false` by default"):
             self.assertIn(text, readme)
 
+    def test_allowed_origins_reach_only_the_backend_with_the_local_default(self):
+        name = "FITOS_ALLOWED_ORIGINS"
+        local = "http://localhost:8080,http://127.0.0.1:8080"
+        custom = f"{local},https://192.168.1.20:8443"
+        with tempfile.TemporaryDirectory() as directory:
+            empty_file = Path(directory) / "empty.env"
+            custom_file = Path(directory) / "custom.env"
+            empty_file.write_text("")
+            custom_file.write_text(f"{name}={custom}\n")
+            for env_file, expected in ((empty_file, local), (custom_file, custom)):
+                services = compose_config(env_file)["services"]
+                self.assertEqual(as_mapping(services["backend"].get("environment")).get(name), expected)
+                for service_name, service in services.items():
+                    if service_name == "backend":
+                        continue
+                    build = service.get("build")
+                    build_args = as_mapping(build.get("args")) if isinstance(build, dict) else {}
+                    self.assertNotIn(name, as_mapping(service.get("environment")), service_name)
+                    self.assertNotIn(name, build_args, service_name)
+
+    def test_env_example_documents_the_allowed_origins(self):
+        text = (ROOT / ".env.example").read_text()
+        assignments = dict(
+            line.split("=", 1) for line in text.splitlines()
+            if line.strip() and not line.startswith("#"))
+        self.assertEqual(assignments.get("FITOS_ALLOWED_ORIGINS"),
+                         "http://localhost:8080,http://127.0.0.1:8080")
+        self.assertIn("# FITOS_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080,https://", text)
+
+    def test_readme_documents_the_allowed_origins_and_the_demo_reset(self):
+        readme = " ".join((ROOT / "README.md").read_text().split())
+        for text in ("FITOS_ALLOWED_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080",
+                     "FITOS_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080,https://",
+                     "HTTPS", "replaces the default", "FITOS_PORT",
+                     "./scripts/seed-demo.sh --reset` before each manual delivery check"):
+            self.assertIn(text, readme)
+
 
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(AiEnvironmentTests)
 tests = list(suite)
