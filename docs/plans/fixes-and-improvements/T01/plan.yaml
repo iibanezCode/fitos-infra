@@ -69,7 +69,7 @@ task_definition:
   - SYS-006
   - SYS-007
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -119,4 +119,72 @@ phase_reviews:
     fingerprint: d722084fba2445c36debf7ba4e344beb883bc5c34791592a406ae64655a5c79e
     review: *id001
 markdown_sha256: 3a517da978f9d0d4883c3244195dc68e2b631046389849ce48f9ea79952a07f2
-completed_phases: []
+completed_phases:
+- compose
+- docs
+- test
+plan_check:
+  tested: 068c81f90d8e47afc699f753767d07d95ac9390c
+  markdown_sha256: 3a517da978f9d0d4883c3244195dc68e2b631046389849ce48f9ea79952a07f2
+  review:
+    examined:
+    - request.json inputs (tested, plan, changed_paths, suite_attempts)
+    - plan.md phases compose, docs, test
+    - 'git show 068c81f in the T01 fitos-infra worktree: .env.example, README.md,
+      compose.yaml, scripts/test-ai-env.sh'
+    - junit-0.xml of suite attempt 2f12663479a5435f
+    evidence:
+    - 'compose.yaml: backend.environment gains FITOS_ALLOWED_ORIGINS with ${...:-http://localhost:8080,http://127.0.0.1:8080};
+      only the backend gets it.'
+    - '.env.example: commented section (backend only, comma separated, no spaces,
+      replaces default, HTTPS example line, FITOS_PORT note) plus the real assignment
+      with the two local origins.'
+    - 'README.md: new Allowed origins section (default, backend only, replaces default,
+      example with HTTPS origin, docker compose up -d backend, FITOS_PORT note) and
+      the Demo data step ''seed-demo.sh --reset before each manual delivery check''.'
+    - 'scripts/test-ai-env.sh: three tests with the planned names and same classname;
+      compose test checks empty and custom env file and that no other service receives
+      the variable in environment or build args; env example and README tests assert
+      the planned strings.'
+    - 'junit: suite scripts.test_ai_env tests=14 failures=0 errors=0; the three linked
+      testcases are present and passing; changed_paths are limited to the plan paths
+      plus plan files.'
+    conclusion: Every plan phase and its tests are implemented and passing in the
+      tested commit; no findings.
+tested: 068c81f90d8e47afc699f753767d07d95ac9390c
+configuration_specs_sha: cbc794ad40cb65f2010228ad1a7147f4ccbebaa2
+local_attempts:
+- attempt: 2f12663479a5435f
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: 068c81f90d8e47afc699f753767d07d95ac9390c
+    contracts:
+      contracts: {}
+      points:
+        SYS-006/task-part: e2282dd096426f64321f1f6dbc297a598e39b93c6f508ea6fc263825d413dae2
+        SYS-007/task-part: b586de43f28193cefb85c01135c6bf0f46ffb0dce3fddc9de6d7ca8b76131c59
+        TASK/phase-test: 8fe1765263c0f431f683128a69f1c96e4a67a46c78ee5e0603e01daba740b08f
+    environment: {}
+  reports:
+    junit-0.xml: ea8a260af301e0bed54ab89d5fdcdde1cc3863aa2deadd33fa400e47ea1abd8c
+  log: f6bddf44f89ddba3928336423e6b65729e93d521bef89e4fa761249e5a231b74
+  specs_sha: cbc794ad40cb65f2010228ad1a7147f4ccbebaa2
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-fixes-and-improvements-T01-fitos-infra/ac1d8f60ca8e536bf308c8b0e60bec77557962c5fcbac098a478110c26e7a95a/2f12663479a5435f
