@@ -81,6 +81,26 @@ camera, for example by forwarding the phone's `localhost:8080` to the computer
 running the stack; `localhost` counts as a secure context without a
 certificate.
 
+## Allowed origins
+
+The backend only accepts a login from an allowed origin.
+`FITOS_ALLOWED_ORIGINS` is a comma separated list of those origins; its default
+is `http://localhost:8080,http://127.0.0.1:8080`. `compose.yaml` passes it to
+the backend only, with that default, so the stack works without setting it.
+
+To log in over HTTPS from another device, such as a phone using the HTTPS
+proxy described above, list its origin in the untracked `.env`. The value
+replaces the default, so repeat the two local origins and add the HTTPS one,
+with no spaces after the commas:
+
+```sh
+FITOS_ALLOWED_ORIGINS=http://localhost:8080,http://127.0.0.1:8080,https://192.168.1.20:8443
+```
+
+Then recreate the backend with `docker compose up -d backend`. If you change
+`FITOS_PORT`, set `FITOS_ALLOWED_ORIGINS` too, because the default origins use
+port 8080.
+
 ## Demo data
 
 With the stack running, `./scripts/seed-demo.sh` loads the demo member and
@@ -93,6 +113,9 @@ Rerunning the script on the same day changes nothing. The dates are relative to
 the run day, so a rerun on a later day needs `./scripts/seed-demo.sh --reset`,
 which deletes the demo data (members with the `demo.fitos.local` email domain)
 and seeds it again.
+
+Run `./scripts/seed-demo.sh --reset` before each manual delivery check, so the
+demo member holds only the seeded data and not what earlier manual tests left.
 
 Demo credentials (fixed, local use only):
 
