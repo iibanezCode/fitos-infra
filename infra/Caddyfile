@@ -8,4 +8,17 @@
 	handle {
 		reverse_proxy frontend:3000
 	}
+
+	handle_errors 502 503 {
+		@web not path /api/*
+		handle @web {
+			root * /srv/errors
+			rewrite * /proxy-error.html
+			header Cache-Control "no-store"
+			templates
+			file_server {
+				status {err.status_code}
+			}
+		}
+	}
 }
