@@ -83,7 +83,7 @@ task_definition:
   - SYS-008
   - SYS-009
 review: {}
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -167,4 +167,105 @@ phase_reviews:
     fingerprint: a82e91d11400a7ba69f3b8372086491f8cba31ec0cc981513b31d9f6a48ff799
     review: *id001
 markdown_sha256: 39d38c308de19166ed4bdfbbe1b2a0e04d36ea152c067f8471d7f3b074c8a2d9
-completed_phases: []
+completed_phases:
+- page
+- proxy
+- test
+plan_check:
+  tested: f811b7049ec7e9da78ecc57e83a8da9a3c8756e3
+  markdown_sha256: 39d38c308de19166ed4bdfbbe1b2a0e04d36ea152c067f8471d7f3b074c8a2d9
+  review:
+    examined:
+    - request ecbb98f1b1621ce98a096974 inputs, changed_paths and suite_attempts; reviewed
+      plan.md artifact (sha256 39d38c30..., equal to the committed docs/plans/nature-overhaul/T01/plan.md)
+    - 'git diff 84d110e..f811b70 in the task worktree: compose.yaml, infra/Caddyfile,
+      infra/errors/proxy-error.html, scripts/test-ai-env.sh, docs/plans/nature-overhaul/T01/plan.{md,yaml};
+      commit messages and authors of 8e5ec4d, 6eec125, f811b70'
+    - suite attempt e282c573b0fa47a0 junit-0.xml (sha256 dc34e482... matches the request)
+      and suite.log
+    - mutation runs of scripts/test-ai-env.sh on git-archive copies of f811b70 in
+      the scratchpad, and a throwaway caddy:2-alpine container (--network none, no
+      ports, removed) using the tested Caddyfile and page
+    evidence:
+    - 'Page phase: infra/errors/proxy-error.html has doctype, lang=es, charset, viewport,
+      color-scheme ''light dark'', title and h1 ''FitOS no responde ahora mismo'',
+      p ''Puede que se esté actualizando. Espera un momento y vuelve a intentarlo.'',
+      <a href="">Volver a intentarlo</a> and <small>Error {{placeholder "http.error.status_code"}}</small>,
+      matching mockup 06 word for word. One <style> only; no link/script/img or url()/@import/@font-face/http.
+      Georgia serif h1 28px normal, system-ui text, p 15px/1.5, link 15px 600 12px
+      20px radius 14px, small 12.5px opacity .85, main max-width 34ch grid gap 12px
+      centred. Wood values #C8AC86/#241809/#44603D/#F1EBDD with focus-visible 2px
+      #2F4A2B offset 3px; under prefers-color-scheme: dark #262723/#F0EADC/#8DB087/#16200F
+      and focus #A9CCA3.'
+    - 'Proxy phase: Caddyfile adds only handle_errors 502 503 { @web not path /api/*;
+      handle @web { root * /srv/errors; rewrite * /proxy-error.html; header Cache-Control
+      "no-store"; templates; file_server { status {err.status_code} } } }; encode
+      and both handle blocks unchanged. compose.yaml adds only ''./infra/errors:/srv/errors:ro''
+      to caddy volumes; healthchecks, ports and other services unchanged.'
+    - 'Runtime check of the tested files (throwaway container, running stack untouched):
+      caddy validate ''Valid configuration''; GET/POST on /, /app and a path with
+      template syntax answer 502 text/html no-store with the title and ''Error 502'';
+      HEAD 502 without body; /api/health keeps Caddy''s empty 502.'
+    - 'Test phase: the four planned tests exist with the exact names in plan.yaml
+      test_links and verification_parts (SYS-008: serves/spanish/compose; SYS-009:
+      keeps_proxying + serves), in AiEnvironmentTests, classname scripts.test_ai_env,
+      not parametrized. The diff on scripts/test-ai-env.sh is additions only (165+,
+      0-), so the 14 existing test names are unchanged. The tests parse files and
+      run docker compose config only; no container is started or stopped.'
+    - 'Tests fail when the property breaks: 25 mutations on copies, each failing the
+      intended test(s) and no unrelated test: removing the /api matcher, 502-only,
+      adding 200, removing no-store, templates or the status override, moving the
+      root (also fails the compose test), adding a top-level respond, changing the
+      frontend upstream, making the mount rw, removing it or retargeting it, changing
+      the frontend healthcheck URL, lang=en, no dark media query, no color-scheme
+      meta, adding a script, a web-font @import or an img, changing the title or text,
+      href=''#'', removing the placeholder, removing the dark focus colour, deleting
+      the page. Unmutated copy: 18 tests, 0 failures.'
+    - 'Suite attempt e282c573b0fa47a0 at f811b70: complete, 18 tests (14 existing
+      + 4 new), 0 failures, 0 errors.'
+    - 'Changed paths are exactly the plan''s phase paths plus the DSDD plan records
+      docs/plans/nature-overhaul/T01/plan.{md,yaml}. Commits are authored by Igor
+      Ibañez with messages ''docs: close T01 plan'', ''docs: start T01 implementation'',
+      ''feat: implement T01''; no Co-Authored-By, Claude or generated-with attribution.'
+    conclusion: The tested commit f811b70 implements every reviewed phase (page, proxy,
+      test) of nature-overhaul T01 in fitos-infra as planned, with the linked tests
+      for SYS-008 and the task contribution to SYS-009 present, passing and sensitive
+      to regressions; no missing or incomplete work and nothing outside the planned
+      paths.
+tested: f811b7049ec7e9da78ecc57e83a8da9a3c8756e3
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: e282c573b0fa47a0
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: f811b7049ec7e9da78ecc57e83a8da9a3c8756e3
+    contracts:
+      contracts: {}
+      points:
+        SYS-008/task-part: 8d0b24e3c5b9e25c977cdeb6f6ea35b755f2983668d2bf7b3234bc1fe4e7780c
+        SYS-009/task-part: e586bebdb18c22fc2ae5f0ae7ab0e7d8b706631145768de4250fdaeea27b109b
+        TASK/phase-test: f32658fc4a17976d82a749bd4a7f9917ea46a7ce6e01ed192cb28bf19ccb69b6
+    environment: {}
+  reports:
+    junit-0.xml: dc34e4821b9f6aa4842001a62d797cc1f1a4240ecbc67b655de557b0a83f54e7
+  log: aaba5bc71db16fa5fa89c4580f1b71154966ede2f16fb469f9bdb3f9726b780c
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T01-fitos-infra/b5be4706c318c4823ea7b117ac99b487e74a27a8a42f5b79664702352cc4b887/e282c573b0fa47a0
