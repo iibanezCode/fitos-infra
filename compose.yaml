@@ -40,6 +40,7 @@ services:
       - "127.0.0.1:${FITOS_PORT:-8080}:80"
     volumes:
       - ./infra/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./infra/errors:/srv/errors:ro
     depends_on:
       backend:
         condition: service_healthy

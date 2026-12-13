@@ -1,0 +1,271 @@
+phases:
+- id: page
+  paths:
+  - infra/errors/proxy-error.html
+  review_depends_on: []
+  changes_data: false
+- id: proxy
+  paths:
+  - infra/Caddyfile
+  - compose.yaml
+  review_depends_on:
+  - page
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - page
+  - proxy
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_serves_the_error_page_for_502_and_503_outside_the_api
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_error_page_is_spanish_with_inline_styles_only
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_compose_mounts_the_error_page_in_caddy
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_keeps_proxying_the_root_and_the_api
+verification_parts:
+- case: SYS-008
+  mode: automated
+  description: The infra test reads the Caddyfile, the error page and the compose
+    file.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_serves_the_error_page_for_502_and_503_outside_the_api
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_error_page_is_spanish_with_inline_styles_only
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_compose_mounts_the_error_page_in_caddy
+- case: SYS-009
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_keeps_proxying_the_root_and_the_api
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_serves_the_error_page_for_502_and_503_outside_the_api
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: nature-overhaul
+revision: 391c56d6d84a3d2f567b9f97d8d435eb0022c740
+base: 84d110ee8cba832751df461fbda02203daa40cd3
+agreement: f7917b6959cbd318f4d7206337a5f69175a0c5b536d728079c232ad7f9e6087f
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: Caddy error page for 502 and 503 with / still answering 200
+  priority: 28
+  cases:
+  - SYS-008
+  - SYS-009
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml and plan.md (sha256 d724a80c... and 39d38c30... verified against the
+    request)
+  - phases page, proxy, test and the shared context, verification_parts and test_links
+  - frozen cases SYS-R06, SYS-008, SYS-009 via show.py --propose nature-overhaul --task
+    T01 --repo fitos-infra; decision D09 in propose/nature-overhaul/decisions.md
+  - assets/design-overhaul-inventario/maquetas/06-estados-y-errores.html (section
+    Caddy 502/503) and fitos-docs DESIGN.md v3.0 (palette tables, focus rule, Caddy
+    502/503 pattern)
+  - 'fitos-infra at 84d110e: infra/Caddyfile, compose.yaml, scripts/test-ai-env.sh,
+    .gitignore, README.md'
+  - DSDD model 4.7.1, 4.7.2, 4.7.4 and reference/roles.md plan-verifier rules
+  evidence:
+  - 'Caddyfile at 84d110e has only :80 { encode; handle /api/* -> backend:8000; handle
+    -> frontend:3000 } and no handle_errors; compose caddy mounts only ./infra/Caddyfile:ro;
+    frontend healthcheck fetches http://127.0.0.1:3000 inside the frontend container
+    and caddy healthcheck fetches http://127.0.0.1/api/health: the plan''s audit is
+    accurate and neither healthcheck traverses the new error route.'
+  - 'Proxy phase reproduced with caddy:2-alpine (2.11) in a container with --network
+    none, no ports, removed afterwards; running fitos stack untouched. caddy validate:
+    Valid configuration. GET/POST/PUT/DELETE on /, /app, /api, /apix answered 502
+    with the page, Content-Type text/html; charset=utf-8, Cache-Control no-store and
+    ''Error 502''; HEAD answered 502 with no body; /api/health kept Caddy''s empty
+    502 (no handler for /api/* in the error route). An error 503 rendered ''Error
+    503'' with status 503. Upstream-returned 503s (an API JSON 503 and a frontend
+    503) passed through unchanged, confirming API errors are intact and / is untouched
+    while the frontend answers.'
+  - 'Templates scope: templates is confined to the handle @web block inside handle_errors
+    and only evaluates the repo file mounted read-only; requests with template syntax
+    in path and query ({{env "HOME"}} encoded) returned the unchanged page, so there
+    is no request-controlled template input; the only interpolated value is the numeric
+    http.error.status_code. file_server { status {err.status_code} } preserves 502/503
+    and file_server''s method check does not turn POST into 405.'
+  - 'Page phase: copy (title ''FitOS no responde ahora mismo'', text ''Puede que se
+    esté actualizando. Espera un momento y vuelve a intentarlo.'', link ''Volver a
+    intentarlo'', small ''Error 502'') matches mockup 06 line 442 verbatim and the
+    SYS-009 text; the only addition is the <title> repeating the heading. Fonts (Georgia
+    serif title, system-ui text), layout (34ch box, gap 12px, 28px normal title, 15px/1.5
+    text, 600 weight 12px 20px 14px-radius button, 12.5px 0.85 small) match mockup
+    lines 211-221. Hex values match DESIGN.md v3.0 wood (#C8AC86, #241809, #44603D,
+    #F1EBDD, focus #2F4A2B) and charcoal (#262723, #F0EADC, #8DB087, #16200F, focus
+    #A9CCA3); focus 2px at 3px offset matches DESIGN.md line 742. lang=es, color-scheme
+    light dark plus prefers-color-scheme media, no link/script/img/url()/@font-face,
+    href='''' retry without script satisfy SYS-R06.'
+  - 'Compose: ./infra/errors:/srv/errors:ro is read-only and its target equals the
+    error-route root; infra/errors is not gitignored; ports, healthchecks, depends_on
+    and other services stay unchanged.'
+  - 'Test phase: the four new names in plan.yaml test_links and plan.md match, use
+    the existing classname scripts.test_ai_env and the JUnit name = method name convention
+    of the suite, are not parametrized and are added to the existing AiEnvironmentTests
+    class; the 14 existing test names at 84d110e are kept. The tests are static (file
+    parsing plus docker compose config, as existing tests already do) and do not start
+    or stop containers.'
+  - 'verification_parts: SYS-008 links the three tests that read the Caddyfile, the
+    page and the compose file, matching its Then clause; SYS-009 (Infra: Manual) has
+    an automated task contribution (root/API proxying kept, healthchecks unchanged,
+    page for 502/503 outside /api) as required by model 4.7.2, with the 200/502 behaviour
+    and system scheme left to manual delivery validation.'
+  - 'Data review: all phases declare changes_data: false; the change touches a static
+    HTML file, the Caddyfile, a read-only bind mount and a test script; caddy has
+    no data volume and no persisted state is affected. Inspection limited to the planned
+    paths and compose volumes.'
+  - 'Non-blocking implementation note: the mockup sets the link font to 15px system-ui;
+    the plan lists the 15px size under text only, so the implementer should keep 15px
+    for the link too.'
+  conclusion: The plan covers SYS-R06, SYS-008 and the task contribution to SYS-009
+    within fitos-infra, with accurate audit, sound Caddy configuration (reproduced),
+    Spanish self-contained page matching mockup 06 and DESIGN.md v3.0, a read-only
+    mount and static, correctly named tests. Nothing outside scope and no undeclared
+    persisted-data change.
+phase_reviews:
+  page:
+    fingerprint: 39410b3ca5729ba083e02ac68309252a7be317dd20cb463c491757d792ed8ce1
+    review: *id001
+  proxy:
+    fingerprint: 4465f1d7b2a4f98d3fb34c6071c2d219ab6d2e09be996f6d029ab770c3980812
+    review: *id001
+  test:
+    fingerprint: a82e91d11400a7ba69f3b8372086491f8cba31ec0cc981513b31d9f6a48ff799
+    review: *id001
+markdown_sha256: 39d38c308de19166ed4bdfbbe1b2a0e04d36ea152c067f8471d7f3b074c8a2d9
+completed_phases:
+- page
+- proxy
+- test
+plan_check:
+  tested: f811b7049ec7e9da78ecc57e83a8da9a3c8756e3
+  markdown_sha256: 39d38c308de19166ed4bdfbbe1b2a0e04d36ea152c067f8471d7f3b074c8a2d9
+  review:
+    examined:
+    - request ecbb98f1b1621ce98a096974 inputs, changed_paths and suite_attempts; reviewed
+      plan.md artifact (sha256 39d38c30..., equal to the committed docs/plans/nature-overhaul/T01/plan.md)
+    - 'git diff 84d110e..f811b70 in the task worktree: compose.yaml, infra/Caddyfile,
+      infra/errors/proxy-error.html, scripts/test-ai-env.sh, docs/plans/nature-overhaul/T01/plan.{md,yaml};
+      commit messages and authors of 8e5ec4d, 6eec125, f811b70'
+    - suite attempt e282c573b0fa47a0 junit-0.xml (sha256 dc34e482... matches the request)
+      and suite.log
+    - mutation runs of scripts/test-ai-env.sh on git-archive copies of f811b70 in
+      the scratchpad, and a throwaway caddy:2-alpine container (--network none, no
+      ports, removed) using the tested Caddyfile and page
+    evidence:
+    - 'Page phase: infra/errors/proxy-error.html has doctype, lang=es, charset, viewport,
+      color-scheme ''light dark'', title and h1 ''FitOS no responde ahora mismo'',
+      p ''Puede que se esté actualizando. Espera un momento y vuelve a intentarlo.'',
+      <a href="">Volver a intentarlo</a> and <small>Error {{placeholder "http.error.status_code"}}</small>,
+      matching mockup 06 word for word. One <style> only; no link/script/img or url()/@import/@font-face/http.
+      Georgia serif h1 28px normal, system-ui text, p 15px/1.5, link 15px 600 12px
+      20px radius 14px, small 12.5px opacity .85, main max-width 34ch grid gap 12px
+      centred. Wood values #C8AC86/#241809/#44603D/#F1EBDD with focus-visible 2px
+      #2F4A2B offset 3px; under prefers-color-scheme: dark #262723/#F0EADC/#8DB087/#16200F
+      and focus #A9CCA3.'
+    - 'Proxy phase: Caddyfile adds only handle_errors 502 503 { @web not path /api/*;
+      handle @web { root * /srv/errors; rewrite * /proxy-error.html; header Cache-Control
+      "no-store"; templates; file_server { status {err.status_code} } } }; encode
+      and both handle blocks unchanged. compose.yaml adds only ''./infra/errors:/srv/errors:ro''
+      to caddy volumes; healthchecks, ports and other services unchanged.'
+    - 'Runtime check of the tested files (throwaway container, running stack untouched):
+      caddy validate ''Valid configuration''; GET/POST on /, /app and a path with
+      template syntax answer 502 text/html no-store with the title and ''Error 502'';
+      HEAD 502 without body; /api/health keeps Caddy''s empty 502.'
+    - 'Test phase: the four planned tests exist with the exact names in plan.yaml
+      test_links and verification_parts (SYS-008: serves/spanish/compose; SYS-009:
+      keeps_proxying + serves), in AiEnvironmentTests, classname scripts.test_ai_env,
+      not parametrized. The diff on scripts/test-ai-env.sh is additions only (165+,
+      0-), so the 14 existing test names are unchanged. The tests parse files and
+      run docker compose config only; no container is started or stopped.'
+    - 'Tests fail when the property breaks: 25 mutations on copies, each failing the
+      intended test(s) and no unrelated test: removing the /api matcher, 502-only,
+      adding 200, removing no-store, templates or the status override, moving the
+      root (also fails the compose test), adding a top-level respond, changing the
+      frontend upstream, making the mount rw, removing it or retargeting it, changing
+      the frontend healthcheck URL, lang=en, no dark media query, no color-scheme
+      meta, adding a script, a web-font @import or an img, changing the title or text,
+      href=''#'', removing the placeholder, removing the dark focus colour, deleting
+      the page. Unmutated copy: 18 tests, 0 failures.'
+    - 'Suite attempt e282c573b0fa47a0 at f811b70: complete, 18 tests (14 existing
+      + 4 new), 0 failures, 0 errors.'
+    - 'Changed paths are exactly the plan''s phase paths plus the DSDD plan records
+      docs/plans/nature-overhaul/T01/plan.{md,yaml}. Commits are authored by Igor
+      Ibañez with messages ''docs: close T01 plan'', ''docs: start T01 implementation'',
+      ''feat: implement T01''; no Co-Authored-By, Claude or generated-with attribution.'
+    conclusion: The tested commit f811b70 implements every reviewed phase (page, proxy,
+      test) of nature-overhaul T01 in fitos-infra as planned, with the linked tests
+      for SYS-008 and the task contribution to SYS-009 present, passing and sensitive
+      to regressions; no missing or incomplete work and nothing outside the planned
+      paths.
+tested: f811b7049ec7e9da78ecc57e83a8da9a3c8756e3
+configuration_specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+local_attempts:
+- attempt: e282c573b0fa47a0
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: f811b7049ec7e9da78ecc57e83a8da9a3c8756e3
+    contracts:
+      contracts: {}
+      points:
+        SYS-008/task-part: 8d0b24e3c5b9e25c977cdeb6f6ea35b755f2983668d2bf7b3234bc1fe4e7780c
+        SYS-009/task-part: e586bebdb18c22fc2ae5f0ae7ab0e7d8b706631145768de4250fdaeea27b109b
+        TASK/phase-test: f32658fc4a17976d82a749bd4a7f9917ea46a7ce6e01ed192cb28bf19ccb69b6
+    environment: {}
+  reports:
+    junit-0.xml: dc34e4821b9f6aa4842001a62d797cc1f1a4240ecbc67b655de557b0a83f54e7
+  log: aaba5bc71db16fa5fa89c4580f1b71154966ede2f16fb469f9bdb3f9726b780c
+  specs_sha: 6525d316862b68a536286cce7246e276ba483af6
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T01-fitos-infra/b5be4706c318c4823ea7b117ac99b487e74a27a8a42f5b79664702352cc4b887/e282c573b0fa47a0

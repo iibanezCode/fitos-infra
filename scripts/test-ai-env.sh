@@ -7,8 +7,10 @@ mkdir -p artifacts
 python3 -I - <<'PY'
 import json
 import os
+from html.parser import HTMLParser
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import tempfile
 import unittest
@@ -47,6 +49,80 @@ def compose_config(env_file):
     if result.returncode:
         raise AssertionError(f"docker compose config failed: {result.stderr.strip()}")
     return json.loads(result.stdout)
+
+
+CADDYFILE = ROOT / "infra/Caddyfile"
+ERRORS_DIR = ROOT / "infra/errors"
+ERROR_PAGE = ERRORS_DIR / "proxy-error.html"
+VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta",
+             "source", "track", "wbr"}
+
+
+def caddy_blocks(text):
+    """Parse a Caddyfile into nested {"tokens", "children"} nodes, ignoring layout."""
+    root = {"tokens": [], "children": []}
+    stack = [root]
+    for line in text.splitlines():
+        tokens = shlex.split(line, comments=True)
+        if not tokens:
+            continue
+        if tokens == ["}"]:
+            stack.pop()
+            continue
+        opens = tokens[-1] == "{"
+        node = {"tokens": tokens[:-1] if opens else tokens, "children": []}
+        stack[-1]["children"].append(node)
+        if opens:
+            stack.append(node)
+    if len(stack) != 1:
+        raise AssertionError("unbalanced Caddyfile blocks")
+    return root["children"]
+
+
+def children(node, name):
+    return [child for child in node["children"] if child["tokens"][0] == name]
+
+
+def caddy_site():
+    sites = [node for node in caddy_blocks(CADDYFILE.read_text()) if node["tokens"] == [":80"]]
+    if len(sites) != 1:
+        raise AssertionError("expected one :80 site in the Caddyfile")
+    return sites[0]
+
+
+def error_page_route(site):
+    """Return the handle_errors block and its handle for the error page."""
+    (errors,) = children(site, "handle_errors")
+    (handle,) = children(errors, "handle")
+    return errors, handle
+
+
+class PageReader(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.elements = []
+        self.open = []
+
+    def handle_starttag(self, tag, attrs):
+        element = {"tag": tag, "attrs": dict(attrs), "text": ""}
+        self.elements.append(element)
+        if tag not in VOID_TAGS:
+            self.open.append(element)
+
+    def handle_endtag(self, tag):
+        while self.open:
+            if self.open.pop()["tag"] == tag:
+                break
+
+    def handle_data(self, data):
+        for element in self.open:
+            element["text"] += data
+
+    def find(self, tag):
+        return [element for element in self.elements if element["tag"] == tag]
+
+    def text(self, tag):
+        return [" ".join(element["text"].split()) for element in self.find(tag)]
 
 
 class AiEnvironmentTests(unittest.TestCase):
@@ -244,6 +320,95 @@ class AiEnvironmentTests(unittest.TestCase):
                      "HTTPS", "replaces the default", "FITOS_PORT",
                      "./scripts/seed-demo.sh --reset` before each manual delivery check"):
             self.assertIn(text, readme)
+
+
+    def test_caddy_serves_the_error_page_for_502_and_503_outside_the_api(self):
+        site = caddy_site()
+        self.assertEqual(len(children(site, "handle_errors")), 1)
+        errors, handle = error_page_route(site)
+        self.assertEqual(errors["tokens"][1:], ["502", "503"])
+        matchers = {child["tokens"][0]: child["tokens"][1:] for child in errors["children"]
+                    if child["tokens"][0].startswith("@")}
+        self.assertEqual(len(errors["children"]), len(matchers) + 1, "only matchers and one handle")
+        self.assertEqual(len(handle["tokens"]), 2)
+        self.assertEqual(matchers.get(handle["tokens"][1]), ["not", "path", "/api/*"])
+        directives = [child["tokens"] for child in handle["children"] if not child["children"]]
+        self.assertIn(["root", "*", "/srv/errors"], directives)
+        self.assertIn(["rewrite", "*", "/proxy-error.html"], directives)
+        self.assertIn(["header", "Cache-Control", "no-store"], directives)
+        self.assertIn(["templates"], directives)
+        (file_server,) = children(handle, "file_server")
+        self.assertEqual([child["tokens"] for child in file_server["children"]],
+                         [["status", "{err.status_code}"]])
+        self.assertTrue((ERRORS_DIR / "proxy-error.html").is_file())
+
+    def test_caddy_error_page_is_spanish_with_inline_styles_only(self):
+        source = ERROR_PAGE.read_text(encoding="utf-8")
+        page = PageReader()
+        page.feed(source)
+        page.close()
+        self.assertEqual(page.elements[0]["tag"], "html")
+        self.assertEqual(page.elements[0]["attrs"].get("lang"), "es")
+        schemes = [meta["attrs"].get("content", "").split() for meta in page.find("meta")
+                   if meta["attrs"].get("name") == "color-scheme"]
+        self.assertEqual(schemes, [["light", "dark"]])
+        self.assertEqual(page.text("title"), ["FitOS no responde ahora mismo"])
+        self.assertEqual(page.text("h1"), ["FitOS no responde ahora mismo"])
+        self.assertEqual(page.text("p"),
+                         ["Puede que se esté actualizando. Espera un momento y vuelve a intentarlo."])
+        links = page.find("a")
+        self.assertEqual(page.text("a"), ["Volver a intentarlo"])
+        self.assertEqual(links[0]["attrs"].get("href"), "")
+        self.assertEqual(page.text("small"), ['Error {{placeholder "http.error.status_code"}}'])
+
+        loading = {"script", "link", "img", "iframe", "object", "embed", "source", "video",
+                   "audio", "picture", "svg", "base"}
+        self.assertEqual([e["tag"] for e in page.elements if e["tag"] in loading], [])
+        for element in page.elements:
+            self.assertFalse({"src", "srcset", "data", "poster"} & set(element["attrs"]), element["tag"])
+        lowered = source.lower()
+        for text in ("url(", "@import", "@font-face", "http://", "https://", "//fonts."):
+            self.assertNotIn(text, lowered)
+
+        self.assertEqual(len(page.find("style")), 1)
+        css = re.sub(r"\s+", "", page.find("style")[0]["text"]).upper()
+        light, separator, dark = css.partition("@MEDIA(PREFERS-COLOR-SCHEME:DARK)")
+        self.assertEqual(separator, "@MEDIA(PREFERS-COLOR-SCHEME:DARK)")
+        for value in ("#C8AC86", "#241809", "#44603D", "#F1EBDD", "#2F4A2B"):
+            self.assertIn(value, light)
+        for value in ("#262723", "#F0EADC", "#8DB087", "#16200F", "#A9CCA3"):
+            self.assertIn(value, dark)
+
+    def test_compose_mounts_the_error_page_in_caddy(self):
+        _, handle = error_page_route(caddy_site())
+        (root,) = [child["tokens"][-1] for child in handle["children"] if child["tokens"][0] == "root"]
+        with tempfile.TemporaryDirectory() as directory:
+            empty_file = Path(directory) / "empty.env"
+            empty_file.write_text("")
+            volumes = compose_config(empty_file)["services"]["caddy"]["volumes"]
+        binds = {volume["target"]: volume for volume in volumes if volume.get("type") == "bind"}
+        for target, source in ((root, ERRORS_DIR), ("/etc/caddy/Caddyfile", CADDYFILE)):
+            self.assertIn(target, binds)
+            self.assertEqual(Path(binds[target]["source"]).resolve(), source.resolve())
+            self.assertIs(binds[target].get("read_only"), True, target)
+
+    def test_caddy_keeps_proxying_the_root_and_the_api(self):
+        site = caddy_site()
+        self.assertEqual(sorted(child["tokens"][0] for child in site["children"]),
+                         ["encode", "handle", "handle", "handle_errors"])
+        routes = {tuple(handle["tokens"][1:]): [child["tokens"] for child in handle["children"]]
+                  for handle in children(site, "handle")}
+        self.assertEqual(routes, {("/api/*",): [["reverse_proxy", "backend:8000"]],
+                                  (): [["reverse_proxy", "frontend:3000"]]})
+        errors, _ = error_page_route(site)
+        self.assertTrue(errors["tokens"][1:])
+        self.assertFalse([code for code in errors["tokens"][1:] if not code.startswith("5")])
+        with tempfile.TemporaryDirectory() as directory:
+            empty_file = Path(directory) / "empty.env"
+            empty_file.write_text("")
+            services = compose_config(empty_file)["services"]
+        self.assertIn("http://127.0.0.1:3000", " ".join(services["frontend"]["healthcheck"]["test"]))
+        self.assertIn("http://127.0.0.1/api/health", services["caddy"]["healthcheck"]["test"])
 
 
 suite = unittest.defaultTestLoader.loadTestsFromTestCase(AiEnvironmentTests)
