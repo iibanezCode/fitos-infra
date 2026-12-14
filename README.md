@@ -55,6 +55,14 @@ those emails. `FITOS_PUBLIC_PROFILE_ENABLED` turns on the public profile at
 checklist is met. While it is off, a profile field cannot be saved as
 `public`. Set either in the untracked `.env` to change it.
 
+## Professional collaboration setting
+
+`FITOS_PROFESSIONAL_ENABLED` turns on the professional collaboration feature.
+`compose.yaml` passes it to the backend and the web, and it is `false` by
+default, so the feature is off. Set `FITOS_PROFESSIONAL_ENABLED=true` in the
+untracked `.env` and recreate the stack to enable it. It is documented in
+`.env.example`.
+
 ## HTTPS for the phone camera
 
 Scanning a barcode with the phone camera needs a secure context: the page must

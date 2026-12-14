@@ -1,0 +1,161 @@
+phases:
+- id: compose
+  paths:
+  - compose.yaml
+  - .env.example
+  review_depends_on: []
+  changes_data: false
+- id: docs
+  paths:
+  - README.md
+  review_depends_on:
+  - compose
+  changes_data: false
+- id: test
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on:
+  - compose
+  - docs
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_professional_flag_reaches_backend_and_web_with_its_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_professional_flag
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_professional_flag
+verification_parts:
+- case: PRO-043
+  mode: automated
+  description: Automated contribution of the infra task to the manual case.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_professional_flag_reaches_backend_and_web_with_its_default
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_env_example_documents_the_professional_flag
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_readme_documents_the_professional_flag
+schema: 1
+repo: fitos-infra
+task: T01
+proposal: 13a-professional-collaboration
+revision: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+base: f56662d7c921b70d2255ce2f45e0db4f92b83acd
+agreement: a8ce49c3f2e1606e410de95791f3df539774ebf727c6394908877ff687f517da
+task_definition:
+  id: T01
+  repo: fitos-infra
+  title: Flag in compose, .env.example and README
+  cases:
+  - PRO-043
+review: {}
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - request.json
+  - plan.yaml
+  - plan.md
+  - delta_PRO.md PRO-R12/PRO-043
+  - professional-api.md (not present in the proposal folder; no flag mention to check)
+  - fitos-infra compose.yaml, .env.example, README.md, scripts/test-ai-env.sh
+  evidence:
+  - 'compose.yaml: backend.environment uses ${VAR:-default} entries; frontend.environment
+    has only FITOS_API_URL, so one added line in each is the minimal change satisfying
+    ''backend and web'''
+  - 'Test mechanism: unittest class AiEnvironmentTests emits classname scripts.test_ai_env
+    per testcase, matching test_links classname; methods are discovered by test_ naming,
+    so the three planned names are valid and suite default is the single script'
+  - Existing isolation tests only inspect their own names and NEXT_PUBLIC_ AI/DEVEXPERT
+    names, so a new FITOS_PROFESSIONAL_ENABLED in frontend does not break them; .env.example
+    key-shape test is unaffected by 'false'
+  - 'review_depends_on is acyclic and sensible: compose none, docs after compose,
+    test after compose and docs (the tests read all three artifacts)'
+  - Only compose/.env.example/README/test script paths touched; no volumes, db, minio
+    or .env changes
+  - 'PRO-043 is Infra: Manual in the delta, plan declares it as an automated contribution
+    verification part, consistent'
+  conclusion: Plan is sound and complete for PRO-043; no blocking issues.
+  data_changes: []
+phase_reviews:
+  compose:
+    fingerprint: a38ac1a3af64efe896b7aedacfd757786f162e6d4042db041c9704f5f0f48671
+    review: *id001
+  docs:
+    fingerprint: 00f4786edfb4471b8b9f97df08001be85e55d63d8121147f1fd2331b374db041
+    review: *id001
+  test:
+    fingerprint: 1254e2bb492f7c86d212751786e4fa991602d01d7f1ef39cec0cb13c4874f4f2
+    review: *id001
+markdown_sha256: d9a376ed712ab5373cf4f26fa209d42bb75754ff3efb8bc5890f3314c817c92d
+completed_phases:
+- compose
+- docs
+- test
+plan_check:
+  tested: 668baed73959aca51c2b68b53dafbc3ff7e6a6a1
+  markdown_sha256: d9a376ed712ab5373cf4f26fa209d42bb75754ff3efb8bc5890f3314c817c92d
+  review:
+    examined:
+    - plan.md phases compose, docs, test
+    - git diff of compose.yaml, .env.example, README.md, scripts/test-ai-env.sh
+    - 'suite attempt: 21 tests, 0 failures'
+    evidence:
+    - compose.yaml passes FITOS_PROFESSIONAL_ENABLED (default false) to backend and
+      frontend only
+    - The .env.example documents it as false; README has a Professional collaboration
+      setting section
+    - Three planned tests exist with the planned names and classname; existing tests
+      still pass
+    conclusion: All planned phases are implemented and tested; no missing work.
+tested: 668baed73959aca51c2b68b53dafbc3ff7e6a6a1
+configuration_specs_sha: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+local_attempts:
+- attempt: 6a4fd3f89a7d4ed1
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: 668baed73959aca51c2b68b53dafbc3ff7e6a6a1
+    contracts:
+      contracts: {}
+      points:
+        PRO-043/task-part: 3b1a1a8d1d7eeeccacbccef3ea850292c3e1bc5eda019411873e191f5df238fc
+        TASK/phase-test: 5ca92cd1f6374b9699cdf04d800a658cf9997a597c9c47c44cb8f640bbac16df
+    environment: {}
+  reports:
+    junit-0.xml: 4aac5a440ed39fa9c35f1e97ae66c2d519942a0a9e74f760c141cbc853164de2
+  log: 2a78d55c44974436b578f3d88937255c6fb7420ea5b5076f62781098cc8a4ac9
+  specs_sha: 4f17a5cd25e44fd2bfbbfbbf0894cbd096d3b884
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-13a-professional-collaboration-T01-fitos-infra/8231c8a88c72bafb364a1f8aef47be06ed1d9fb9019611308269e336adf1e5e2/6a4fd3f89a7d4ed1

@@ -284,6 +284,37 @@ class AiEnvironmentTests(unittest.TestCase):
                      "FITOS_PUBLIC_PROFILE_ENABLED", "`false` by default"):
             self.assertIn(text, readme)
 
+    def test_professional_flag_reaches_backend_and_web_with_its_default(self):
+        name = "FITOS_PROFESSIONAL_ENABLED"
+        with tempfile.TemporaryDirectory() as directory:
+            empty_file = Path(directory) / "empty.env"
+            custom_file = Path(directory) / "custom.env"
+            empty_file.write_text("")
+            custom_file.write_text(f"{name}=true\n")
+            for env_file, expected in ((empty_file, "false"), (custom_file, "true")):
+                services = compose_config(env_file)["services"]
+                for service_name in ("backend", "frontend"):
+                    environment = as_mapping(services[service_name].get("environment"))
+                    self.assertEqual(environment.get(name), expected, service_name)
+                for service_name, service in services.items():
+                    if service_name in ("backend", "frontend"):
+                        continue
+                    build = service.get("build")
+                    build_args = as_mapping(build.get("args")) if isinstance(build, dict) else {}
+                    self.assertNotIn(name, as_mapping(service.get("environment")), service_name)
+                    self.assertNotIn(name, build_args, service_name)
+
+    def test_env_example_documents_the_professional_flag(self):
+        assignments = dict(
+            line.split("=", 1) for line in (ROOT / ".env.example").read_text().splitlines()
+            if line.strip() and not line.startswith("#"))
+        self.assertEqual(assignments.get("FITOS_PROFESSIONAL_ENABLED"), "false")
+
+    def test_readme_documents_the_professional_flag(self):
+        readme = " ".join((ROOT / "README.md").read_text().split())
+        for text in ("FITOS_PROFESSIONAL_ENABLED", "backend and the web", "`false` by default"):
+            self.assertIn(text, readme)
+
     def test_allowed_origins_reach_only_the_backend_with_the_local_default(self):
         name = "FITOS_ALLOWED_ORIGINS"
         local = "http://localhost:8080,http://127.0.0.1:8080"
