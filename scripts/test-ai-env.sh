@@ -394,6 +394,7 @@ class AiEnvironmentTests(unittest.TestCase):
             self.assertIs(binds[target].get("read_only"), True, target)
 
     def test_caddy_keeps_proxying_the_root_and_the_api(self):
+        """SYS-009: Caddy keeps proxying the root and the API."""
         site = caddy_site()
         self.assertEqual(sorted(child["tokens"][0] for child in site["children"]),
                          ["encode", "handle", "handle", "handle_errors"])
