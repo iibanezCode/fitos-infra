@@ -80,7 +80,7 @@ review:
     decision: resolved
   - finding: fitos-web-T14-F9ee0ef3a615c470288ed3e1d44a37343
     decision: resolved
-state: implementing
+state: implemented
 dependencies: {}
 independent_review: &id001
   examined:
@@ -110,4 +110,58 @@ phase_reviews:
     fingerprint: f18c5a88c747f95a50565e292393be4d76c679e6ad3b5d8688cd000ca4b43d38
     review: *id001
 markdown_sha256: 2f21d64df10f2c0a46714aafb8e20a183932f22d2138129a886fb2ca2eb81547
-completed_phases: []
+completed_phases:
+- link
+plan_check:
+  tested: 0bc4c6f998a411f3a18a729b7326fc4d39df50b6
+  markdown_sha256: 2f21d64df10f2c0a46714aafb8e20a183932f22d2138129a886fb2ca2eb81547
+  review:
+    examined:
+    - tested commit 0bc4c6f998a411f3a18a729b7326fc4d39df50b6 diff against the planned
+      base
+    - reviewed plan.md phase link
+    - complete suite attempt
+    evidence:
+    - scripts/test-ai-env.sh gains one docstring naming SYS-009 as first statement
+      of test_caddy_keeps_proxying_the_root_and_the_api; name and assertions unchanged
+    - changed paths are the planned path plus docs/plans/nature-overhaul/T03/plan.{md,yaml}
+    - the complete infra suite attempt is complete
+    conclusion: The link phase is implemented as planned and the SYS-009 task part
+      is linked to the passing test; nothing missing and nothing outside the planned
+      paths.
+tested: 0bc4c6f998a411f3a18a729b7326fc4d39df50b6
+configuration_specs_sha: a551bf26f28a5ec1fda5a232e9ccc4f1aa027b40
+local_attempts:
+- attempt: 29019841b69942b2
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: 0bc4c6f998a411f3a18a729b7326fc4d39df50b6
+    contracts:
+      contracts: {}
+      points:
+        SYS-009/task-part: a0cff8a2d1698f865e8cf86130d768f471596a8bf52b7f85e4874efe6e967c08
+        TASK/phase-link: d8f7e1b23572dc2e4ad7b5fd8ce111586d7f5538451a78def6ec61ee11a26cc4
+    environment: {}
+  reports:
+    junit-0.xml: dc34e4821b9f6aa4842001a62d797cc1f1a4240ecbc67b655de557b0a83f54e7
+  log: aaba5bc71db16fa5fa89c4580f1b71154966ede2f16fb469f9bdb3f9726b780c
+  specs_sha: a551bf26f28a5ec1fda5a232e9ccc4f1aa027b40
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T03-fitos-infra/19d95db445e26d8880f9d3388b0a3e58eac49428c403b57de9e4f993fd7f33df/29019841b69942b2
