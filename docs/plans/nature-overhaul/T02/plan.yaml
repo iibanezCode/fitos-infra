@@ -80,7 +80,7 @@ review:
     decision: resolved
   - finding: fitos-web-T14-F9ee0ef3a615c470288ed3e1d44a37343
     decision: resolved
-state: planned
+state: implementing
 dependencies: {}
 independent_review: &id001
   examined:
