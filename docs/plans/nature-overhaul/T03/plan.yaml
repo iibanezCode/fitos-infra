@@ -1,0 +1,113 @@
+phases:
+- id: link
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on: []
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_keeps_proxying_the_root_and_the_api
+verification_parts:
+- case: SYS-009
+  mode: automated
+  description: The infra test that proves the Caddyfile keeps proxying the root and
+    the API.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_keeps_proxying_the_root_and_the_api
+schema: 1
+repo: fitos-infra
+task: T03
+proposal: nature-overhaul
+revision: a551bf26f28a5ec1fda5a232e9ccc4f1aa027b40
+base: d42b19b8a7883f1ff5e2ea662d5ab39b5911b760
+agreement: 6ee4ecab84e730636c59d24862f8f305e3db7c1cf6a7795f568141428cf6bb3a
+task_definition:
+  id: T03
+  repo: fitos-infra
+  title: Address the SYS-009 verification of the Caddy error page
+  priority: 28
+  addresses:
+  - T01
+  cases:
+  - SYS-009
+review:
+  reason: Add infra T03 addressing T01 for SYS-009 so T01 cases are fully covered
+    by addressing tasks
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T03
+    repo: fitos-infra
+    reason: task added in review
+    source: derived
+  decisions:
+  - finding: fitos-backend-T01-Fe6090fdc7378439ca60a0b1982bef3b1
+    decision: resolved
+  - finding: fitos-web-T03-Fa6f1fde7041a41c3bb0402b1ea3bb70e
+    decision: resolved
+  - finding: fitos-web-T03-Fcedb1a8d681e4c52939f7761e0167a01
+    decision: resolved
+  - finding: fitos-web-T03-Fd8bc5ef18ce84af6974e851c3ad5d1ee
+    decision: resolved
+  - finding: fitos-web-T04-F6d5489dde6824e15a5ea86e8bb19cbf9
+    decision: resolved
+  - finding: fitos-web-T05-F90fb6dcb7a164735b5997d31bfcfbe69
+    decision: resolved
+  - finding: fitos-web-T06-F4b0eeebd00bc400b9f8fcae2856364b1
+    decision: resolved
+  - finding: fitos-web-T07-F899615d1345d497491ff164023c8c4b1
+    decision: resolved
+  - finding: fitos-web-T07-F287edaf2b4494917be1bcb545d9ee3e5
+    decision: resolved
+  - finding: fitos-web-T08-F9a446efb54d644f183cc4f591868611a
+    decision: resolved
+  - finding: fitos-web-T09-F99420a0a200a4049b870bb2cbb255d6f
+    decision: resolved
+  - finding: fitos-web-T10-F83b5dd8c53964a9389aa16e72d8ba58e
+    decision: resolved
+  - finding: fitos-web-T11-F29850c2fd0404af685915de7bdf62e99
+    decision: resolved
+  - finding: fitos-web-T12-F604da05b2a8d4bbdb31fdfa28eeef121
+    decision: resolved
+  - finding: fitos-web-T13-F80b63ad304f54470944ddcd2b6c1ec55
+    decision: resolved
+  - finding: fitos-web-T14-F9ee0ef3a615c470288ed3e1d44a37343
+    decision: resolved
+state: planned
+dependencies: {}
+independent_review: &id001
+  examined:
+  - plan.yaml
+  - plan.md
+  - frozen case SYS-009 via show.py (SYS-R06 / SYS-009 'A stopped web shows the error
+    page')
+  - scripts/test-ai-env.sh in fitos-infra (class AiEnvironmentTests, lines 128 and
+    396, suite name/classname scripts.test_ai_env)
+  evidence:
+  - show.py for T03 lists only SYS-R06/SYS-009; plan has exactly one verification_part
+    for SYS-009 in automated mode, matching the task cases.
+  - scripts/test-ai-env.sh line 396 defines test_caddy_keeps_proxying_the_root_and_the_api
+    in AiEnvironmentTests; the JUnit writer emits classname scripts.test_ai_env and
+    name from test._testMethodName, so adding a docstring does not alter the reported
+    name/classname.
+  - The test asserts the handle_errors route with 5xx-only codes, proxy routes to
+    backend:8000 and frontend:3000, and healthchecks, which is relevant to SYS-009
+    error-page behaviour; the Caddyfile is unchanged so it passes.
+  - Plan has no data paths; phase paths only scripts/test-ai-env.sh; no migrations,
+    seeds or volumes touched; changes_data false is correct.
+  conclusion: 'The plan covers SYS-009, the linked test exists under the exact name
+    and classname, and no persisted-data change is involved. Note: the docstring is
+    not yet present in the worktree (expected, to be implemented).'
+phase_reviews:
+  link:
+    fingerprint: f18c5a88c747f95a50565e292393be4d76c679e6ad3b5d8688cd000ca4b43d38
+    review: *id001
+markdown_sha256: 2f21d64df10f2c0a46714aafb8e20a183932f22d2138129a886fb2ca2eb81547
+completed_phases: []
