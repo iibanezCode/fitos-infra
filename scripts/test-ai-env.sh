@@ -323,6 +323,7 @@ class AiEnvironmentTests(unittest.TestCase):
 
 
     def test_caddy_serves_the_error_page_for_502_and_503_outside_the_api(self):
+        """SYS-008: Caddy serves the error page for 502 and 503 outside /api."""
         site = caddy_site()
         self.assertEqual(len(children(site, "handle_errors")), 1)
         errors, handle = error_page_route(site)

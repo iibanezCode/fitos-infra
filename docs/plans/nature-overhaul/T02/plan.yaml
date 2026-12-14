@@ -1,0 +1,167 @@
+phases:
+- id: link
+  paths:
+  - scripts/test-ai-env.sh
+  tests:
+  - scripts/test-ai-env.sh
+  review_depends_on: []
+  changes_data: false
+  test_links:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_serves_the_error_page_for_502_and_503_outside_the_api
+verification_parts:
+- case: SYS-008
+  mode: automated
+  description: The infra test that reads the Caddyfile and proves the error page for
+    502 and 503 outside the API.
+  tests:
+  - repo: fitos-infra
+    suite: default
+    classname: scripts.test_ai_env
+    name: test_caddy_serves_the_error_page_for_502_and_503_outside_the_api
+schema: 1
+repo: fitos-infra
+task: T02
+proposal: nature-overhaul
+revision: 875fe2304d8fb226e17c8662bd187b3b34504a5a
+base: 0a31b6423ae1043553bd47f6495c02b959db4957
+agreement: 12b3585b69b398fbed015bf362913b5ecdcef1a6104d47a8d56de6786d364e8e
+task_definition:
+  id: T02
+  repo: fitos-infra
+  title: Address the SYS-008 verification link of the Caddy error page
+  priority: 28
+  addresses:
+  - T01
+  cases:
+  - SYS-008
+review:
+  reason: 'Drop the depends_on of infra T02: it addresses T01 and must not wait for
+    its implementation commit'
+  actor: Igor Ibañez
+  proposal_changed: true
+  affected:
+  - task: T02
+    repo: fitos-infra
+    reason: task definition changed
+    source: derived
+  decisions:
+  - finding: fitos-backend-T01-Fe6090fdc7378439ca60a0b1982bef3b1
+    decision: resolved
+  - finding: fitos-web-T03-Fa6f1fde7041a41c3bb0402b1ea3bb70e
+    decision: resolved
+  - finding: fitos-web-T03-Fcedb1a8d681e4c52939f7761e0167a01
+    decision: resolved
+  - finding: fitos-web-T03-Fd8bc5ef18ce84af6974e851c3ad5d1ee
+    decision: resolved
+  - finding: fitos-web-T04-F6d5489dde6824e15a5ea86e8bb19cbf9
+    decision: resolved
+  - finding: fitos-web-T05-F90fb6dcb7a164735b5997d31bfcfbe69
+    decision: resolved
+  - finding: fitos-web-T06-F4b0eeebd00bc400b9f8fcae2856364b1
+    decision: resolved
+  - finding: fitos-web-T07-F899615d1345d497491ff164023c8c4b1
+    decision: resolved
+  - finding: fitos-web-T07-F287edaf2b4494917be1bcb545d9ee3e5
+    decision: resolved
+  - finding: fitos-web-T08-F9a446efb54d644f183cc4f591868611a
+    decision: resolved
+  - finding: fitos-web-T09-F99420a0a200a4049b870bb2cbb255d6f
+    decision: resolved
+  - finding: fitos-web-T10-F83b5dd8c53964a9389aa16e72d8ba58e
+    decision: resolved
+  - finding: fitos-web-T11-F29850c2fd0404af685915de7bdf62e99
+    decision: resolved
+  - finding: fitos-web-T12-F604da05b2a8d4bbdb31fdfa28eeef121
+    decision: resolved
+  - finding: fitos-web-T13-F80b63ad304f54470944ddcd2b6c1ec55
+    decision: resolved
+  - finding: fitos-web-T14-F9ee0ef3a615c470288ed3e1d44a37343
+    decision: resolved
+state: implemented
+dependencies: {}
+independent_review: &id001
+  examined:
+  - request.json inputs (task T02, addresses T01, cases SYS-008, verify_phases [link],
+    data_review)
+  - plan.yaml and plan.md artifacts
+  - show.py output for nature-overhaul T02 fitos-infra
+  - scripts/test-ai-env.sh at integration commit 0a31b64
+  - T01 plan.yaml classname convention
+  evidence:
+  - show.py lists SYS-008 as the case assigned to T02; plan verification_parts has
+    SYS-008 in automated mode
+  - test_caddy_serves_the_error_page_for_502_and_503_outside_the_api exists at scripts/test-ai-env.sh
+    line 325 in class AiEnvironmentTests, exactly as named
+  - classname scripts.test_ai_env matches the convention T01 plan uses for the same
+    file
+  - phase link has changes_data false, empty review_depends_on and dependencies {};
+    data_review candidates empty; only a docstring is added, with no rename or new
+    test
+  - worktree is at 0a31b64 and clean
+  conclusion: 'The plan is complete and consistent: it covers SYS-008, links the real
+    existing test with the correct classname, depends on nothing, and changes no persisted
+    data.'
+phase_reviews:
+  link:
+    fingerprint: e33f5a4b8d4d7856cfefef713f9598eda4403294ec83c7eae6fde8227e460c87
+    review: *id001
+markdown_sha256: 59e9e82a82c1c790c766894f0706288da48481d108f7a9e98d661f283de7eb6a
+completed_phases:
+- link
+plan_check:
+  tested: 500e62467dc6a060eceac52c26da3762e2d6d17b
+  markdown_sha256: 59e9e82a82c1c790c766894f0706288da48481d108f7a9e98d661f283de7eb6a
+  review:
+    examined:
+    - tested commit 500e624 diff against the planned base 8cadb32
+    - reviewed plan.md phase link
+    - suite attempt e564ba35588c4567 (complete, report junit-0.xml)
+    evidence:
+    - scripts/test-ai-env.sh gains exactly one docstring line naming SYS-008 as the
+      first statement of test_caddy_serves_the_error_page_for_502_and_503_outside_the_api;
+      name and assertions unchanged
+    - changed paths are the planned path plus docs/plans/nature-overhaul/T02/plan.{md,yaml}
+    - the complete infra suite attempt is complete; the junit report hash is identical
+      to T01's 18 tests, 0 failures
+    conclusion: The link phase is implemented as planned and the SYS-008 task part
+      is linked to the passing test; nothing missing and nothing outside the planned
+      paths.
+tested: 500e62467dc6a060eceac52c26da3762e2d6d17b
+configuration_specs_sha: 875fe2304d8fb226e17c8662bd187b3b34504a5a
+local_attempts:
+- attempt: e564ba35588c4567
+  inputs:
+    definition:
+      repo: fitos-infra
+      name: default
+      command:
+      - sh
+      - scripts/test-ai-env.sh
+      complete:
+      - 0
+      - 1
+      junit:
+      - artifacts/infra-tests.xml
+      requires:
+      - sh
+      - docker
+      - python3
+      resources: []
+      environment: []
+      regression: true
+    candidates:
+      fitos-infra: 500e62467dc6a060eceac52c26da3762e2d6d17b
+    contracts:
+      contracts: {}
+      points:
+        SYS-008/task-part: 60829fe862e62b63a5ea9ac9b186a93e5fdf94ebe6f23f546386f39db26b6fa4
+        TASK/phase-link: 7906154f3b3b50059f61df187aef11c40e48921e2828f31dc142cea15107e04b
+    environment: {}
+  reports:
+    junit-0.xml: dc34e4821b9f6aa4842001a62d797cc1f1a4240ecbc67b655de557b0a83f54e7
+  log: aaba5bc71db16fa5fa89c4580f1b71154966ede2f16fb469f9bdb3f9726b780c
+  specs_sha: 875fe2304d8fb226e17c8662bd187b3b34504a5a
+  artifact_dir: attempts/2b3754e6bcd8dd6a0e10e261-nature-overhaul-T02-fitos-infra/2b34bf59f4ea2eda455b4ca8b903ed0022ac585559c535a02b107cd870c62e23/e564ba35588c4567
